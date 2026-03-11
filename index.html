@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHARTER — Party Bus Rentals</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* ── Responsive layout helpers ── */
+    html { scroll-behavior: smooth; }
+    body {
+      background: #ffffff;
+      color: #0c0c0c;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    h1, h2, h3, h4, h5, h6 { color: #0c0c0c !important; -webkit-font-smoothing: antialiased; }
+    .serif { font-family: 'Cormorant Garamond', serif; }
+
+    /* ── Floating orbs ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+    @keyframes fl1 { 0%,100%{transform:translate(0,0)} 25%{transform:translate(120px,-90px)} 55%{transform:translate(-80px,140px)} 80%{transform:translate(60px,-40px)} }
+    @keyframes fl2 { 0%,100%{transform:translate(0,0)} 30%{transform:translate(-150px,80px)} 60%{transform:translate(100px,-120px)} 85%{transform:translate(-60px,60px)} }
+    @keyframes fl3 { 0%,100%{transform:translate(0,0)} 35%{transform:translate(90px,160px)} 65%{transform:translate(-130px,-80px)} 90%{transform:translate(70px,40px)} }
+    @keyframes fl4 { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-110px,-130px)} 50%{transform:translate(160px,90px)} 80%{transform:translate(-50px,-60px)} }
+    @keyframes fl5 { 0%,100%{transform:translate(0,0)} 40%{transform:translate(80px,120px)} 70%{transform:translate(-140px,-60px)} 90%{transform:translate(50px,80px)} }
+    @keyframes fl6 { 0%,100%{transform:translate(0,0)} 30%{transform:translate(130px,-100px)} 65%{transform:translate(-90px,110px)} 85%{transform:translate(40px,-80px)} }
+
+    /* ── Pen SVG base ── */
+    .ink { fill: none; stroke: #0c0c0c; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ── Nav ── */
+    nav { position: relative; z-index: 20; }
+
+    /* ── Cities dropdown ── */
+    .nav-cities { position: relative; }
+    .cities-trigger {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 13px; letter-spacing: 0.08em; color: #555;
+      background: none; border: none; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-weight: 300;
+      padding: 0;
+      transition: color 0.2s;
+    }
+    .cities-trigger:hover { color: #0c0c0c; }
+    .cities-trigger svg { transition: transform 0.2s; }
+    .nav-cities:hover .cities-trigger svg,
+    .nav-cities.open .cities-trigger svg { transform: rotate(180deg); }
+    .cities-dropdown {
+      position: absolute; top: calc(100% + 14px); left: 50%;
+      transform: translateX(-50%);
+      background: #fff; border: 1px solid #ebebeb;
+      min-width: 180px;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      transform: translateX(-50%) translateY(-6px);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);
+      z-index: 100;
+    }
+    .nav-cities:hover .cities-dropdown,
+    .nav-cities.open .cities-dropdown {
+      opacity: 1; visibility: visible; pointer-events: all;
+      transform: translateX(-50%) translateY(0);
+    }
+    .city-option {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 16px;
+      font-size: 13px; color: #444; text-decoration: none;
+      font-family: 'DM Sans', sans-serif; font-weight: 300;
+      border-bottom: 1px solid #f5f5f5;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .city-option:last-child { border-bottom: none; }
+    .city-option:hover { background: #fafafa; color: #0c0c0c; }
+    .city-option .city-state {
+      font-size: 10px; letter-spacing: 0.12em; color: #aaa;
+      margin-left: 10px;
+    }
+    @media (max-width: 767px) {
+      .nav-cities { display: none; }
+    }
+
+    /* ── Mobile hamburger nav ── */
+    .mob-menu-btn {
+      display: none; flex-direction: column; justify-content: center;
+      gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; z-index: 30;
+    }
+    .mob-menu-btn span {
+      display: block; width: 22px; height: 1.5px; background: #0c0c0c;
+      transition: transform 0.22s, opacity 0.22s; transform-origin: center;
+    }
+    .mob-menu-btn.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .mob-menu-btn.open span:nth-child(2) { opacity: 0; }
+    .mob-menu-btn.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+    .mob-nav-cta {
+      display: none; font-size: 10px; letter-spacing: 0.12em; font-weight: 500;
+      font-family: 'DM Sans', sans-serif; color: #0c0c0c; text-decoration: none;
+      border: 1px solid #0c0c0c; padding: 8px 12px; white-space: nowrap;
+      transition: background 0.2s, color 0.2s;
+    }
+    .mob-nav-cta:hover { background: #0c0c0c; color: #fff; }
+    .mob-menu {
+      display: none; position: absolute; top: 100%; left: 0; right: 0;
+      background: #fff; border-bottom: 1px solid #f0f0f0;
+      z-index: 25; padding: 0; box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+    .mob-menu.open { display: block; }
+    .mob-menu a {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; font-size: 13px; letter-spacing: 0.08em; color: #555;
+      text-decoration: none; border-bottom: 1px solid #f5f5f5;
+      font-family: 'DM Sans', sans-serif; font-weight: 300;
+      transition: background 0.15s, color 0.15s;
+    }
+    .mob-menu a:last-child { border-bottom: none; }
+    .mob-menu a:hover { background: #fafafa; color: #0c0c0c; }
+    .mob-menu a.active { color: #0c0c0c; font-weight: 500; }
+    .mob-menu a.mob-cta {
+      background: #0c0c0c; color: #fff; font-weight: 500; letter-spacing: 0.15em;
+      justify-content: center; margin: 12px 20px 16px; padding: 14px 20px;
+      border: 1px solid #0c0c0c; border-bottom: 1px solid #0c0c0c;
+    }
+    .mob-menu a.mob-cta:hover { background: #333; border-color: #333; }
+    .mob-cities-header {
+      padding: 10px 20px 6px; font-size: 9px; letter-spacing: 0.2em; color: #aaa;
+      font-family: 'DM Sans', sans-serif; border-bottom: none !important;
+    }
+    .mob-cities-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+      border-bottom: 1px solid #f5f5f5;
+    }
+    .mob-cities-grid a { border-bottom: none !important; border-right: 1px solid #f5f5f5; font-size: 12px; padding: 12px 16px; }
+    .mob-cities-grid a:nth-child(even) { border-right: none; }
+
+    /* ── Form styles ── */
+    .form-input {
+      display: block;
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #d8d8d8;
+      padding: 10px 0 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 400;
+      color: #0c0c0c;
+      outline: none;
+      transition: border-color 0.25s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .form-input:focus { border-bottom-color: #0c0c0c; }
+    .form-input::placeholder { color: #bbb; }
+    /* Date input — box style matching time picker */
+    .date-input {
+      display: block; width: 100%; padding: 10px 14px;
+      border: 1px solid #d8d8d8; border-radius: 4px;
+      background: #fff; font-family: 'DM Sans', sans-serif;
+      font-size: 14px; color: #0c0c0c; outline: none; cursor: pointer;
+      margin-top: 6px; accent-color: #0c0c0c;
+      -webkit-appearance: none; appearance: none;
+      transition: border-color 0.25s;
+    }
+    .date-input:focus { border-color: #0c0c0c; }
+    input[type="date"].date-input::-webkit-calendar-picker-indicator { opacity: 0.4; cursor: pointer; }
+
+    .opt {
+      border: 1px solid #e0e0e0;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+      text-align: center;
+    }
+    .opt:hover { border-color: #0c0c0c; }
+    .opt.sel { border-color: #0c0c0c; background: #0c0c0c; color: #fff; }
+
+    /* Step dots */
+    .sdot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #ddd; flex-shrink: 0;
+      transition: background 0.3s;
+    }
+    .sdot.on { background: #0c0c0c; }
+
+    /* Step panels */
+    .step { display: none; }
+    .step.show { display: block; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+    .step.anim { animation: slideIn 0.28s ease forwards; }
+
+    /* Select dropdown */
+    .form-select {
+      display: block;
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #d8d8d8;
+      padding: 10px 24px 10px 0;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 400;
+      color: #0c0c0c;
+      outline: none;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 4px center;
+      transition: border-color 0.25s;
+    }
+    .form-select:focus { border-bottom-color: #0c0c0c; }
+    .form-select option { color: #0c0c0c; background: #fff; }
+
+    /* Number input */
+    input[type="number"].form-input { -moz-appearance: textfield; }
+    input[type="number"].form-input::-webkit-outer-spin-button,
+    input[type="number"].form-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    /* Multi-select toggle (step 4) */
+    .mopt {
+      border: 1px solid #e0e0e0;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+      text-align: center;
+    }
+    .mopt:hover { border-color: #0c0c0c; }
+    .mopt.sel { border-color: #0c0c0c; background: #0c0c0c; color: #fff; }
+    .mopt.nopr { grid-column: 1 / -1; }
+
+    /* City autocomplete chips */
+    .city-chips { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 8px; }
+    .city-chip {
+      border: 1px solid #e0e0e0;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: #555;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 0.18s, background 0.18s, color 0.18s;
+      text-align: center;
+    }
+    .city-chip:hover { border-color: #0c0c0c; color: #0c0c0c; }
+    .city-chip.active { border-color: #0c0c0c; background: #0c0c0c; color: #fff; }
+
+    /* Optional badge */
+    .opt-badge {
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      color: #aaa;
+      border: 1px solid #e0e0e0;
+      padding: 2px 7px;
+      display: inline-block;
+      margin-left: 8px;
+      vertical-align: middle;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* CTA button */
+    .cta-btn {
+      display: inline-block;
+      border: 1px solid #0c0c0c;
+      padding: 14px 32px;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      background: transparent;
+      color: #0c0c0c;
+      transition: background 0.2s, color 0.2s;
+    }
+    .cta-btn:hover { background: #0c0c0c; color: #fff; }
+    .cta-btn.filled { background: #0c0c0c; color: #fff; }
+    .cta-btn.filled:hover { background: #333; }
+
+    /* Accent dot */
+    .adot {
+      display: inline-block;
+      width: 6px; height: 6px; border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Section */
+    .section-z { position: relative; z-index: 1; }
+
+    /* ── Bus coming alive ── */
+    .bwin { transition: fill 0.8s ease; fill: none; }
+    .bwheel { transition: fill 0.7s ease; fill: none; }
+    .bheadlight { transition: fill 0.5s ease; fill: none; }
+    .bsparkle { transition: stroke 0.6s ease; }
+    .bled-strip { transition: opacity 0.8s ease; opacity: 0; }
+    .bflag { transition: opacity 0.6s ease; opacity: 0; }
+
+    /* Step 1 done — city: windows 1+2 glow amber */
+    #bus-svg.bl1 .bw1, #bus-svg.bl1 .bw2 { fill: rgba(245,158,11,0.26); }
+    /* Step 2 done — event type: windows 3+4 pink, pennants appear */
+    #bus-svg.bl2 .bw3, #bus-svg.bl2 .bw4 { fill: rgba(219,39,119,0.22); }
+    #bus-svg.bl2 .bflag { opacity: 1; }
+    /* Step 3 done — logistics: wheel hubs blue, headlight on */
+    #bus-svg.bl3 .bwheel { fill: rgba(37,99,235,0.45); }
+    #bus-svg.bl3 .bheadlight { fill: rgba(245,158,11,0.75); }
+    /* Step 4 done — must-haves: window 5 emerald, LED strip, sparkles violet */
+    #bus-svg.bl4 .bw5 { fill: rgba(5,150,105,0.28); }
+    #bus-svg.bl4 .bled-strip { opacity: 1; }
+    #bus-svg.bl4 .bsparkle { stroke: #7c3aed; }
+
+    /* ── Keyword subheading (homepage) ── */
+    .keyword-sub {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: #888;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .keyword-sub::before {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 1px;
+      background: #ccc;
+      flex-shrink: 0;
+    }
+
+    /* ── Homepage editorial ── */
+    #homepage-editorial {
+      width: 100%;
+      border-top: 1px solid #efefef;
+      padding: 44px 60px 64px;
+      background: #fff;
+      position: relative;
+      z-index: 1;
+    }
+    #homepage-body-editorial {
+      font-size: 26px;
+      line-height: 1.78;
+      color: #555;
+      font-weight: 300;
+      margin: 0 auto;
+      max-width: 960px;
+      text-align: center;
+    }
+    #homepage-stats {
+      border-top: 1px solid #efefef;
+      padding: 0 60px 64px;
+      background: #fff;
+      position: relative;
+      z-index: 1;
+    }
+    #homepage-stats-grid {
+      max-width: 640px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 0;
+      border-top: 1px solid #e8e8e8;
+      border-bottom: 1px solid #e8e8e8;
+      padding: 24px 0;
+    }
+    @media (max-width: 767px) {
+      #homepage-stats { padding: 0 20px 40px; }
+      #homepage-stats-grid .serif { font-size: 30px !important; }
+    }
+    .editorial-bold {
+      color: #0F0F0F;
+      font-weight: 600;
+    }
+    @media (max-width: 767px) {
+      #homepage-editorial { padding: 32px 20px 40px; }
+      #homepage-body-editorial { font-size: 18px; line-height: 1.75; }
+    }
+
+    /* ── Responsive: Tablet (768px–1023px) ── */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .nav-inner { padding: 18px 28px !important; }
+      .hero-sec { padding: 72px 28px 80px !important; }
+      .hero-grid { gap: 36px !important; }
+      .form-card { padding: 22px 24px !important; }
+      .stats-grid .serif { font-size: 36px !important; }
+      #how { padding: 72px 28px !important; }
+      footer { padding: 44px 28px !important; }
+    }
+
+    /* ── Responsive: Mobile (<768px) ── */
+    @media (max-width: 767px) {
+      /* Orbs: same as desktop */
+
+      /* Nav */
+      .nav-inner { padding: 14px 20px !important; }
+      .nav-text-link { display: none; }
+      nav .cta-btn { display: none; }
+      .mob-menu-btn { display: flex; }
+      .mob-nav-cta { display: inline-block; }
+      nav { position: relative; }
+
+      /* Hero */
+      .hero-sec { padding: 36px 20px 44px !important; }
+      .hero-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
+      .hero-grid h1 { font-size: clamp(34px, 9.5vw, 48px) !important; margin-bottom: 18px !important; }
+
+      /* Bus SVG */
+      #bus-svg { width: 260px !important; height: 100px !important; }
+
+      /* Stats reorder: hide original, show mobile clone */
+      .stats-desktop { display: none !important; }
+      .stats-mobile { display: grid !important; }
+      .stats-grid .serif { font-size: 30px !important; }
+
+      /* Form */
+      .form-card { padding: 20px 18px !important; }
+
+      /* Center alignment + reorder bus below subheader */
+      .hero-left {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .hero-left .label-row { order: 1; justify-content: center; width: 100%; }
+      .hero-left h1 { order: 2; }
+      .hero-left .keyword-sub { order: 3; justify-content: center; }
+      .hero-left .accent-line { order: 4; justify-content: center; width: 100%; }
+      #bus-wrap { order: 5 !important; display: flex; flex-direction: column; align-items: center; margin-bottom: 0 !important; margin-top: 8px; }
+      .hero-left .stats-desktop { order: 6; }
+
+      /* Step 3: stack logistics grids to single column */
+      .s3-grid { grid-template-columns: 1fr !important; }
+
+      /* Prevent iOS auto-zoom on input focus (requires font-size >= 16px) */
+      .form-input { font-size: 16px !important; }
+      .form-select { font-size: 16px !important; }
+
+      /* How It Works */
+      #how { padding: 52px 20px !important; }
+      .how-grid { grid-template-columns: 1fr !important; gap: 36px !important; }
+
+      /* Footer */
+      footer { padding: 36px 20px !important; }
+    }
+
+    /* ── Submit celebration: shake + disco ── */
+    @keyframes busShake {
+      0%,100%{transform:translateX(0) rotate(0deg)}
+      18%{transform:translateX(-6px) rotate(-1.5deg)}
+      36%{transform:translateX(6px) rotate(1.5deg)}
+      54%{transform:translateX(-5px) rotate(-1deg)}
+      72%{transform:translateX(5px) rotate(1deg)}
+      90%{transform:translateX(-2px) rotate(-0.4deg)}
+    }
+    #bus-wrap.shaking { animation:busShake 0.96s ease-in-out infinite; transform-origin:50% 90%; }
+    #disco-wrap { position:absolute; top:-92px; left:50%; transform:translateX(-50%); opacity:0; transition:opacity 0.7s ease; pointer-events:none; }
+    #disco-wrap.show { opacity:1; }
+    #disco-wrap.show #disco-svg { animation:discoSpin 4s linear infinite; }
+    @keyframes discoSpin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+    @keyframes sndPulse { 0%,100%{opacity:0;transform:scale(0.8)} 50%{opacity:1;transform:scale(1)} }
+    .bsound { opacity:0; }
+    #bus-wrap.shaking .bsound { animation:sndPulse 0.55s ease-in-out infinite; }
+    #bus-wrap.shaking .bsound.sd2 { animation-delay:0.18s; }
+    #bus-wrap.shaking .bsound.sd3 { animation-delay:0.36s; }
+
+    /* ── Time picker ── */
+    .tp-trigger {
+      width: 100%; padding: 10px 14px; border: 1px solid #d8d8d8; border-radius: 4px;
+      background: #fff; font-family: 'DM Sans', sans-serif; font-size: 14px; color: #0c0c0c;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      text-align: left; margin-top: 6px;
+    }
+    .tp-trigger:focus { outline: none; border-color: #0c0c0c; }
+    .tp-panel {
+      position: absolute; top: calc(100% + 4px); left: 0; z-index: 200;
+      background: #fff; border: 1px solid #e0e0e0; border-radius: 10px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.13); padding: 12px 10px 10px;
+      display: none; min-width: 220px;
+    }
+    .tp-panel.open { display: block; }
+    .tp-cols { display: flex; gap: 4px; }
+    .tp-col-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; }
+    .tp-col-label { font-size: 9px; letter-spacing: 0.12em; color: #bbb; padding: 0 0 6px; text-align: center; }
+    .tp-option {
+      width: 100%; padding: 7px 4px; text-align: center; font-size: 14px; color: #888;
+      cursor: pointer; border-radius: 6px; font-family: 'DM Sans', sans-serif;
+      transition: background 0.1s, color 0.1s;
+    }
+    .tp-option:hover { background: #f5f5f5; color: #0c0c0c; }
+    .tp-option.sel { background: #0c0c0c; color: #fff; font-weight: 500; }
+    .tp-done {
+      margin-top: 10px; padding: 8px; background: #0c0c0c; color: #fff; border: none;
+      border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 13px;
+      letter-spacing: 0.06em; cursor: pointer; width: 100%;
+      transition: background 0.15s;
+    }
+    .tp-done:hover { background: #333; }
+  </style>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-D10TG36SP4"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-D10TG36SP4');
+  </script>
+</head>
+<body>
+
+  <!-- ░░░ FLOATING ORBS ░░░ -->
+  <div class="orb" style="width:380px;height:380px;background:#f59e0b;top:2%;left:2%;animation:fl1 22s ease-in-out infinite;"></div>
+  <div class="orb" style="width:300px;height:300px;background:#7c3aed;top:60%;left:72%;animation:fl2 28s ease-in-out infinite;"></div>
+  <div class="orb" style="width:260px;height:260px;background:#059669;top:20%;left:82%;animation:fl3 19s ease-in-out infinite;"></div>
+  <div class="orb" style="width:240px;height:240px;background:#2563eb;top:80%;left:10%;animation:fl4 24s ease-in-out infinite;"></div>
+  <div class="orb" style="width:200px;height:200px;background:#db2777;top:40%;left:40%;animation:fl5 31s ease-in-out infinite;"></div>
+  <div class="orb" style="width:180px;height:180px;background:#f59e0b;top:110%;left:60%;animation:fl6 21s ease-in-out infinite;"></div>
+
+  <!-- ░░░ NAV ░░░ -->
+  <nav style="border-bottom:1px solid #f0f0f0;background:#fff;">
+    <div class="nav-inner" style="max-width:1200px;margin:0 auto;padding:10px 40px;display:flex;align-items:center;justify-content:space-between;">
+      <div style="height:80px;overflow:hidden;display:flex;align-items:center;">
+        <img src="local_party_bus_logo_transparent.png" alt="Local Party Bus" style="height:140px;width:auto;display:block;">
+      </div>
+      <div class="nav-links" style="display:flex;align-items:center;gap:32px;">
+        <a href="#how" class="nav-text-link" style="font-size:13px;letter-spacing:0.08em;color:#555;text-decoration:none;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">How It Works</a>
+        <!-- Cities dropdown -->
+        <div class="nav-cities">
+          <button class="cities-trigger" aria-haspopup="true" aria-expanded="false" onclick="this.closest('.nav-cities').classList.toggle('open')">
+            CITIES
+            <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </button>
+          <div class="cities-dropdown" role="menu">
+            <a href="/party-bus-rental-miami" class="city-option" role="menuitem">Miami <span class="city-state">FL</span></a>
+            <a href="/party-bus-rental-nashville" class="city-option" role="menuitem">Nashville <span class="city-state">TN</span></a>
+            <a href="/party-bus-rental-chicago" class="city-option" role="menuitem">Chicago <span class="city-state">IL</span></a>
+            <a href="/party-bus-rental-dallas" class="city-option" role="menuitem">Dallas <span class="city-state">TX</span></a>
+            <a href="/party-bus-rental-los-angeles" class="city-option" role="menuitem">Los Angeles <span class="city-state">CA</span></a>
+            <a href="/party-bus-rental-houston" class="city-option" role="menuitem">Houston <span class="city-state">TX</span></a>
+            <a href="/party-bus-rental-las-vegas" class="city-option" role="menuitem">Las Vegas <span class="city-state">NV</span></a>
+            <a href="/party-bus-rental-new-york" class="city-option" role="menuitem">New York <span class="city-state">NY</span></a>
+            <a href="/party-bus-rental-atlanta" class="city-option" role="menuitem">Atlanta <span class="city-state">GA</span></a>
+            <a href="/party-bus-rental-orlando" class="city-option" role="menuitem">Orlando <span class="city-state">FL</span></a>
+            <a href="/party-bus-rental-phoenix" class="city-option" role="menuitem">Phoenix <span class="city-state">AZ</span></a>
+            <a href="/party-bus-rental-austin" class="city-option" role="menuitem">Austin <span class="city-state">TX</span></a>
+            <a href="/party-bus-rental-denver" class="city-option" role="menuitem">Denver <span class="city-state">CO</span></a>
+            <a href="/party-bus-rental-charlotte" class="city-option" role="menuitem">Charlotte <span class="city-state">NC</span></a>
+            <a href="/party-bus-rental-san-diego" class="city-option" role="menuitem">San Diego <span class="city-state">CA</span></a>
+          </div>
+        </div>
+        <a href="fleet.html" class="nav-text-link" style="font-size:13px;letter-spacing:0.08em;color:#555;text-decoration:none;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">Fleet</a>
+        <a href="faq.html" class="nav-text-link" style="font-size:13px;letter-spacing:0.08em;color:#555;text-decoration:none;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">FAQ</a>
+        <a href="#quote" class="cta-btn nav-cta-desktop" style="padding:10px 22px;font-size:11px;">GET A QUOTE</a>
+        <!-- Mobile: compact CTA + hamburger -->
+        <a href="#quote" class="mob-nav-cta">GET A QUOTE</a>
+        <button class="mob-menu-btn" id="mob-menu-btn" aria-label="Open menu" onclick="toggleMobMenu()">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile dropdown menu -->
+    <div class="mob-menu" id="mob-menu">
+      <a href="index.html" class="active">Home</a>
+      <a href="#how">How It Works</a>
+      <a href="fleet.html">Fleet</a>
+      <a href="faq.html">FAQ</a>
+      <div class="mob-cities-header">CITIES</div>
+      <div class="mob-cities-grid">
+        <a href="/party-bus-rental-miami">Miami</a>
+        <a href="/party-bus-rental-nashville">Nashville</a>
+        <a href="/party-bus-rental-chicago">Chicago</a>
+        <a href="/party-bus-rental-dallas">Dallas</a>
+        <a href="/party-bus-rental-los-angeles">Los Angeles</a>
+        <a href="/party-bus-rental-las-vegas">Las Vegas</a>
+        <a href="/party-bus-rental-new-york">New York</a>
+        <a href="/party-bus-rental-atlanta">Atlanta</a>
+        <a href="/party-bus-rental-houston">Houston</a>
+        <a href="/party-bus-rental-orlando">Orlando</a>
+        <a href="/party-bus-rental-phoenix">Phoenix</a>
+        <a href="/party-bus-rental-austin">Austin</a>
+        <a href="/party-bus-rental-denver">Denver</a>
+        <a href="/party-bus-rental-charlotte">Charlotte</a>
+        <a href="/party-bus-rental-san-diego">San Diego</a>
+      </div>
+      <a href="#quote" class="mob-cta">GET A QUOTE →</a>
+    </div>
+  </nav>
+
+  <!-- ░░░ HERO ░░░ -->
+  <section class="section-z hero-sec" style="padding:100px 40px 120px;max-width:1200px;margin:0 auto;">
+    <div class="hero-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;">
+
+      <!-- Left: Editorial -->
+      <div class="hero-left">
+        <!-- Pen bus illustration -->
+        <div id="bus-wrap" style="margin-bottom:36px;opacity:0.82;overflow:visible;position:relative;">
+          <!-- Disco ball (hidden until submit) -->
+          <div id="disco-wrap">
+            <svg width="2" height="18" viewBox="0 0 2 18" style="display:block;margin:0 auto;"><line x1="1" y1="0" x2="1" y2="18" stroke="#bbb" stroke-width="1.2" stroke-dasharray="2,2"/></svg>
+            <svg id="disco-svg" width="58" height="58" viewBox="0 0 58 58" fill="none" style="display:block;margin:0 auto;">
+              <circle cx="29" cy="29" r="24" fill="#f5f5f5" stroke="#ccc" stroke-width="0.7"/>
+              <ellipse cx="29" cy="19" rx="18" ry="4" stroke="#ddd" stroke-width="0.5" fill="none"/>
+              <ellipse cx="29" cy="29" rx="24" ry="5" stroke="#ddd" stroke-width="0.5" fill="none"/>
+              <ellipse cx="29" cy="39" rx="18" ry="4" stroke="#ddd" stroke-width="0.5" fill="none"/>
+              <line x1="29" y1="5" x2="29" y2="53" stroke="#ddd" stroke-width="0.5"/>
+              <line x1="17" y1="6" x2="17" y2="52" stroke="#ddd" stroke-width="0.5"/>
+              <line x1="41" y1="6" x2="41" y2="52" stroke="#ddd" stroke-width="0.5"/>
+              <rect x="12" y="15" width="7" height="5" rx="0.5" fill="#f59e0b" opacity="0.9"/>
+              <rect x="24" y="15" width="7" height="5" rx="0.5" fill="#db2777" opacity="0.9"/>
+              <rect x="36" y="15" width="7" height="5" rx="0.5" fill="#2563eb" opacity="0.9"/>
+              <rect x="6"  y="25" width="7" height="5" rx="0.5" fill="#7c3aed" opacity="0.9"/>
+              <rect x="20" y="25" width="7" height="5" rx="0.5" fill="#059669" opacity="0.9"/>
+              <rect x="34" y="25" width="7" height="5" rx="0.5" fill="#f59e0b" opacity="0.9"/>
+              <rect x="47" y="25" width="7" height="5" rx="0.5" fill="#db2777" opacity="0.9"/>
+              <rect x="12" y="35" width="7" height="5" rx="0.5" fill="#2563eb" opacity="0.9"/>
+              <rect x="24" y="35" width="7" height="5" rx="0.5" fill="#7c3aed" opacity="0.9"/>
+              <rect x="36" y="35" width="7" height="5" rx="0.5" fill="#059669" opacity="0.9"/>
+              <line x1="1"  y1="9"  x2="9"  y2="17" stroke="#f59e0b" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+              <line x1="57" y1="9"  x2="49" y2="17" stroke="#7c3aed" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+              <line x1="1"  y1="44" x2="9"  y2="38" stroke="#db2777" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+              <line x1="57" y1="44" x2="49" y2="38" stroke="#059669" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+            </svg>
+          </div>
+          <svg id="bus-svg" width="340" height="130" viewBox="0 0 300 120" fill="none">
+            <!-- Bus body -->
+            <rect x="8" y="28" width="256" height="58" rx="7" class="ink" style="stroke-width:1.3;stroke-dasharray:4,2.5;"/>
+            <!-- Roof rack -->
+            <line x1="30" y1="28" x2="240" y2="28" class="ink" style="stroke-width:0.8;stroke-dasharray:2,3;"/>
+            <!-- LED strip along bottom edge (appears at step 4) -->
+            <line class="bled-strip" x1="14" y1="84" x2="250" y2="84" stroke="#7c3aed" style="stroke-width:2.5;stroke-linecap:round;"/>
+            <!-- Pennant flags on roof (appear at step 2) -->
+            <g class="bflag">
+              <line x1="62" y1="18" x2="62" y2="28" stroke="#db2777" style="stroke-width:1.2;stroke-linecap:round;"/>
+              <polygon points="62,18 76,22 62,26" fill="#db2777" style="opacity:0.75;"/>
+              <line x1="112" y1="14" x2="112" y2="28" stroke="#f59e0b" style="stroke-width:1.2;stroke-linecap:round;"/>
+              <polygon points="112,14 126,18 112,22" fill="#f59e0b" style="opacity:0.75;"/>
+              <line x1="162" y1="16" x2="162" y2="28" stroke="#7c3aed" style="stroke-width:1.2;stroke-linecap:round;"/>
+              <polygon points="162,16 176,20 162,24" fill="#7c3aed" style="opacity:0.75;"/>
+            </g>
+            <!-- Windows — colorable fills -->
+            <rect class="bwin bw1" x="20" y="40" width="32" height="22" rx="2" style="stroke:#0c0c0c;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;"/>
+            <rect class="bwin bw2" x="60" y="40" width="32" height="22" rx="2" style="stroke:#0c0c0c;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;"/>
+            <rect class="bwin bw3" x="100" y="40" width="32" height="22" rx="2" style="stroke:#0c0c0c;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;"/>
+            <rect class="bwin bw4" x="140" y="40" width="32" height="22" rx="2" style="stroke:#0c0c0c;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;"/>
+            <rect class="bwin bw5" x="180" y="40" width="32" height="22" rx="2" style="stroke:#0c0c0c;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;"/>
+            <!-- Door -->
+            <rect x="222" y="46" width="26" height="40" rx="1" class="ink" style="stroke-width:1.2;"/>
+            <circle cx="234" cy="67" r="2" class="ink" style="stroke-width:1;fill:#0c0c0c;"/>
+            <!-- Wheel outer rings -->
+            <circle cx="54" cy="88" r="16" class="ink" style="stroke-width:1.4;"/>
+            <circle cx="195" cy="88" r="16" class="ink" style="stroke-width:1.4;"/>
+            <!-- Wheel hubs — colorable -->
+            <circle class="bwheel" cx="54" cy="88" r="7" style="stroke:#0c0c0c;stroke-width:1;stroke-linecap:round;"/>
+            <circle class="bwheel" cx="195" cy="88" r="7" style="stroke:#0c0c0c;stroke-width:1;stroke-linecap:round;"/>
+            <!-- Headlight — colorable -->
+            <rect class="bheadlight" x="260" y="42" width="14" height="8" rx="1" style="stroke:#0c0c0c;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;"/>
+            <!-- Decorative sparkles — colorable -->
+            <line class="bsparkle" x1="280" y1="14" x2="280" y2="24" style="stroke:#0c0c0c;stroke-width:1;stroke-linecap:round;"/>
+            <line class="bsparkle" x1="275" y1="19" x2="285" y2="19" style="stroke:#0c0c0c;stroke-width:1;stroke-linecap:round;"/>
+            <line class="bsparkle" x1="276" y1="15" x2="284" y2="23" style="stroke:#0c0c0c;stroke-width:0.8;stroke-linecap:round;"/>
+            <line class="bsparkle" x1="284" y1="15" x2="276" y2="23" style="stroke:#0c0c0c;stroke-width:0.8;stroke-linecap:round;"/>
+            <!-- Small star top left -->
+            <line x1="8" y1="10" x2="8" y2="18" class="ink" style="stroke-width:1;"/>
+            <line x1="4" y1="14" x2="12" y2="14" class="ink" style="stroke-width:1;"/>
+            <!-- Tiny dots -->
+            <circle cx="270" cy="38" r="2" style="fill:#0c0c0c;"/>
+            <circle cx="5" cy="22" r="1.5" style="fill:#0c0c0c;"/>
+            <!-- Sound / vibration expression lines (animated on submit shake) -->
+            <g class="bsound">
+              <path d="M6 47 Q-4 38 6 29" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+              <path d="M2 54 Q-10 38 2 22" fill="none" stroke="#f59e0b" stroke-width="1.1" stroke-linecap="round" opacity="0.5"/>
+            </g>
+            <g class="bsound sd2">
+              <path d="M264 47 Q274 38 264 29" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round"/>
+              <path d="M268 54 Q280 38 268 22" fill="none" stroke="#db2777" stroke-width="1.1" stroke-linecap="round" opacity="0.5"/>
+            </g>
+            <g class="bsound sd3">
+              <path d="M108 25 Q136 10 164 25" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"/>
+              <path d="M94 20 Q136 2 178 20" fill="none" stroke="#7c3aed" stroke-width="1.1" stroke-linecap="round" opacity="0.5"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Label -->
+        <div class="label-row" style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+          <div style="width:36px;height:1px;background:#0c0c0c;"></div>
+          <span style="font-size:11px;letter-spacing:0.22em;color:#888;">FIND YOUR RIDE</span>
+          <!-- Tiny accent dot -->
+          <span class="adot" style="background:#db2777;"></span>
+        </div>
+
+        <!-- Headline -->
+        <h1 class="serif" style="font-size:clamp(46px,5.4vw,86px);line-height:0.97;font-weight:600;letter-spacing:-0.025em;margin-bottom:28px;">Party Bus Rentals. Get Instant Quotes</h1>
+
+        <!-- Subline -->
+        <h2 class="keyword-sub">The Night Belongs To You.</h2>
+
+        <!-- Thin accent line with dots -->
+        <div class="accent-line" style="display:flex;align-items:center;gap:6px;margin-bottom:28px;">
+          <span class="adot" style="background:#f59e0b;"></span>
+          <div style="flex:1;height:1px;background:linear-gradient(to right,#0c0c0c,transparent);max-width:200px;"></div>
+          <span class="adot" style="background:#7c3aed;"></span>
+        </div>
+
+
+      </div>
+
+      <!-- Right: 5-step form -->
+      <div id="quote">
+        <div class="form-card" style="border:1px solid #e4e4e4;padding:28px 32px;background:#fff;position:relative;z-index:2;">
+
+          <!-- Form header -->
+          <div style="margin-bottom:20px;">
+            <p style="font-size:10px;letter-spacing:0.22em;color:#555;margin-bottom:6px;">YOUR CUSTOM QUOTE</p>
+            <h2 class="serif" style="font-size:26px;font-weight:500;line-height:1.2;color:#0c0c0c;">Tell us about <em style="font-weight:300;">your event.</em></h2>
+          </div>
+
+          <!-- Step indicator — 5 dots -->
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;" id="dots-row">
+            <div class="sdot on" id="d1"></div>
+            <div style="flex:1;height:1px;background:#e8e8e8;"></div>
+            <div class="sdot" id="d2"></div>
+            <div style="flex:1;height:1px;background:#e8e8e8;"></div>
+            <div class="sdot" id="d3"></div>
+            <div style="flex:1;height:1px;background:#e8e8e8;"></div>
+            <div class="sdot" id="d4"></div>
+            <div style="flex:1;height:1px;background:#e8e8e8;"></div>
+            <div class="sdot" id="d5"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:20px;">
+            <span style="font-size:10px;letter-spacing:0.14em;color:#777;" id="slabel">STEP 1 OF 5</span>
+            <span style="font-size:10px;letter-spacing:0.14em;color:#777;" id="sname">Location</span>
+          </div>
+
+          <!-- ── STEP 1: City ── -->
+          <div class="step show" id="s1">
+            <p class="serif" style="font-size:21px;font-weight:400;line-height:1.35;margin-bottom:16px;color:#0c0c0c;">
+              Where is your <em style="font-weight:300;">event taking place?</em>
+            </p>
+            <input type="text" class="form-input" placeholder="Start typing a city..." id="f-city" autocomplete="off" oninput="filterCities(this)" onblur="hideCities()" />
+            <div class="city-chips" id="city-chips" style="display:none;"></div>
+            <p style="font-size:11px;color:#888;margin-top:6px;letter-spacing:0.03em;">Type to search — or enter any city</p>
+          </div>
+
+          <!-- ── STEP 2: Event type ── -->
+          <div class="step" id="s2">
+            <p class="serif" style="font-size:21px;font-weight:400;line-height:1.35;margin-bottom:16px;color:#0c0c0c;">
+              What kind of <em style="font-weight:300;">event is this?</em>
+            </p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="opt" onclick="pick(this,'etype')">Bachelorette</div>
+              <div class="opt" onclick="pick(this,'etype')">Birthday</div>
+              <div class="opt" onclick="pick(this,'etype')">Corporate</div>
+              <div class="opt" onclick="pick(this,'etype')">Wedding</div>
+              <div class="opt" onclick="pick(this,'etype')">Prom</div>
+              <div class="opt" onclick="pick(this,'etype')">Other</div>
+            </div>
+          </div>
+
+          <!-- ── STEP 3: Event Logistics ── -->
+          <div class="step" id="s3">
+            <p class="serif" style="font-size:21px;font-weight:400;line-height:1.35;margin-bottom:16px;color:#0c0c0c;">
+              Tell us the <em style="font-weight:300;">logistics.</em>
+            </p>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="s3-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div>
+                  <label style="font-size:10px;letter-spacing:0.16em;color:#555;">EVENT DATE</label>
+                  <input type="date" class="date-input" id="f-date" />
+                </div>
+                <div>
+                  <label style="font-size:10px;letter-spacing:0.16em;color:#555;">PICKUP TIME</label>
+                  <div style="position:relative;" id="tp-wrap">
+                    <button type="button" class="tp-trigger" id="tp-trigger">
+                      <span id="tp-display">Select time</span>
+                      <svg width="11" height="7" viewBox="0 0 11 7" fill="none"><path d="M1 1l4.5 4.5L10 1" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <div class="tp-panel" id="tp-panel">
+                      <div class="tp-cols">
+                        <div class="tp-col-wrap" id="tp-h-col"><div class="tp-col-label">HOUR</div></div>
+                        <div class="tp-col-wrap" id="tp-m-col"><div class="tp-col-label">MIN</div></div>
+                        <div class="tp-col-wrap" id="tp-ampm-col"><div class="tp-col-label">AM/PM</div></div>
+                      </div>
+                      <button type="button" class="tp-done" id="tp-done-btn">Done</button>
+                    </div>
+                  </div>
+                  <input type="hidden" id="f-time-h" /><input type="hidden" id="f-time-m" /><input type="hidden" id="f-time-ampm" />
+                </div>
+              </div>
+              <div style="margin-top:16px;">
+                <label style="font-size:10px;letter-spacing:0.16em;color:#555;">PICKUP AREA</label>
+                <input type="text" class="form-input" id="f-pickup-location" placeholder="e.g. Downtown Miami, South Beach, near the airport" style="margin-top:6px;" />
+                <p style="font-size:10px;color:#888;margin-top:6px;line-height:1.5;">Your operator will confirm the full route with you directly.</p>
+              </div>
+              <div class="s3-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+                <div>
+                  <label style="font-size:10px;letter-spacing:0.16em;color:#555;">DURATION</label>
+                  <div style="position:relative;" id="dur-wrap">
+                    <button type="button" class="tp-trigger" id="dur-trigger">
+                      <span id="dur-display" style="color:#bbb;">Select</span>
+                      <svg width="11" height="7" viewBox="0 0 11 7" fill="none"><path d="M1 1l4.5 4.5L10 1" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <div class="tp-panel" id="dur-panel">
+                      <div id="dur-opts"></div>
+                    </div>
+                  </div>
+                  <input type="hidden" id="f-duration" />
+                </div>
+                <div>
+                  <label style="font-size:10px;letter-spacing:0.16em;color:#555;">GUEST COUNT</label>
+                  <input type="number" class="form-input" placeholder="e.g. 20" id="f-guests" min="1" max="200" style="margin-top:6px;" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── STEP 4: Must-haves ── -->
+          <div class="step" id="s4">
+            <p class="serif" style="font-size:21px;font-weight:400;line-height:1.35;margin-bottom:4px;color:#0c0c0c;">
+              Any must-haves?
+            </p>
+            <p style="font-size:11px;color:#777;margin-bottom:16px;letter-spacing:0.02em;">We'll match you with the right vehicle for your group.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="musthave-grid">
+              <div class="mopt" onclick="tog(this)">Restroom</div>
+              <div class="mopt" onclick="tog(this)">TV / Screens</div>
+              <div class="mopt" onclick="tog(this)">Mini Fridge</div>
+              <div class="mopt" onclick="tog(this)">Sound System</div>
+              <div class="mopt" onclick="tog(this)">LED Lighting</div>
+              <div class="mopt" onclick="tog(this)">Dance Floor</div>
+              <div class="mopt nopr" onclick="togNoPref(this)">No preference</div>
+            </div>
+            <!-- Vehicle preference -->
+            <div style="margin-top:20px;">
+              <label style="font-size:10px;letter-spacing:0.16em;color:#555;">
+                ANY VEHICLE PREFERENCE?
+                <span class="opt-badge">OPTIONAL</span>
+              </label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+                <div class="opt" onclick="pick(this,'vpref')">Party Bus</div>
+                <div class="opt" onclick="pick(this,'vpref')">Sprinter Van</div>
+                <div class="opt" onclick="pick(this,'vpref')">Limo</div>
+                <div class="opt" onclick="pick(this,'vpref')">Trolley</div>
+                <div class="opt" style="grid-column:1/-1" onclick="pick(this,'vpref')">No Preference</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── STEP 5: Contact ── -->
+          <div class="step" id="s5">
+            <p class="serif" style="font-size:21px;font-weight:400;line-height:1.35;margin-bottom:16px;color:#0c0c0c;">
+              Last step — <em style="font-weight:300;">how do we reach you?</em>
+            </p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div>
+                <label style="font-size:10px;letter-spacing:0.16em;color:#555;">FULL NAME</label>
+                <input type="text" class="form-input" placeholder="Your name" id="f-name" style="margin-top:6px;" />
+              </div>
+              <div>
+                <label style="font-size:10px;letter-spacing:0.16em;color:#555;">PHONE</label>
+                <input type="tel" class="form-input" placeholder="(555) 000-0000" id="f-phone" style="margin-top:6px;" />
+              </div>
+              <div>
+                <label style="font-size:10px;letter-spacing:0.16em;color:#555;">EMAIL</label>
+                <input type="email" class="form-input" placeholder="you@email.com" id="f-email" style="margin-top:6px;" />
+              </div>
+              <div>
+                <label style="font-size:10px;letter-spacing:0.16em;color:#555;">
+                  ANYTHING ELSE?
+                  <span class="opt-badge">OPTIONAL</span>
+                </label>
+                <textarea class="form-input" id="f-notes" placeholder="e.g. budget, timing, special requests..." rows="2" style="margin-top:6px;resize:none;padding-top:6px;padding-bottom:6px;border-bottom:1px solid #d8d8d8;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:400;width:100%;background:transparent;outline:none;color:#0c0c0c;transition:border-color 0.25s;line-height:1.5;"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── SUCCESS ── -->
+          <div class="step" id="s-ok" style="text-align:center;padding:24px 0;">
+            <svg width="52" height="52" viewBox="0 0 52 52" fill="none" style="margin:0 auto 16px;">
+              <circle cx="26" cy="26" r="22" class="ink" style="stroke-width:1.2;"/>
+              <polyline points="16,26 23,33 36,18" class="ink" style="stroke-width:1.5;"/>
+            </svg>
+            <p class="serif" style="font-size:26px;font-weight:500;margin-bottom:10px;">You're on the list.</p>
+            <p style="font-size:13px;color:#777;line-height:1.8;">We'll reach out within 2 hours<br/>with a custom quote. Check your inbox.</p>
+            <div style="display:flex;justify-content:center;gap:6px;margin-top:20px;">
+              <span class="adot" style="background:#f59e0b;width:5px;height:5px;"></span>
+              <span class="adot" style="background:#db2777;width:5px;height:5px;"></span>
+              <span class="adot" style="background:#7c3aed;width:5px;height:5px;"></span>
+              <span class="adot" style="background:#059669;width:5px;height:5px;"></span>
+              <span class="adot" style="background:#2563eb;width:5px;height:5px;"></span>
+            </div>
+          </div>
+
+          <!-- Form error -->
+          <div id="form-error" style="display:none;color:#c0392b;font-size:12px;margin-top:8px;text-align:center;letter-spacing:0.02em;"></div>
+
+          <!-- Form nav -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;border-top:1px solid #f0f0f0;padding-top:16px;" id="fnav">
+            <button onclick="prev()" id="bbk" style="font-size:11px;letter-spacing:0.14em;color:#777;background:none;border:none;cursor:pointer;display:none;font-family:'DM Sans',sans-serif;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#aaa'">← BACK</button>
+            <div></div>
+            <button onclick="nxt()" id="bnx" class="cta-btn" style="padding:12px 28px;font-size:11px;">NEXT →</button>
+          </div>
+
+        </div>
+        <!-- Decorative thin line below form -->
+        <div style="display:flex;align-items:center;gap:8px;margin-top:16px;padding:0 4px;">
+          <span class="adot" style="background:#f59e0b;width:5px;height:5px;"></span>
+          <div style="flex:1;height:1px;background:#e8e8e8;"></div>
+          <span style="font-size:10px;letter-spacing:0.14em;color:#888;">NO COMMITMENT REQUIRED</span>
+          <div style="flex:1;height:1px;background:#e8e8e8;"></div>
+          <span class="adot" style="background:#059669;width:5px;height:5px;"></span>
+        </div>
+      </div>
+
+    </div>
+
+
+  </section>
+
+  <!-- ░░░ EDITORIAL ░░░ -->
+  <section id="homepage-editorial">
+    <p id="homepage-body-editorial"><strong class="editorial-bold">Every great</strong> night starts with the right ride. We connect you with top-rated transportation operators across the US — party buses, sprinter vans, limos, and trolleys — custom quotes delivered within 2 hours, no commitment required.</p>
+  </section>
+
+  <!-- ░░░ STATS ░░░ -->
+  <section id="homepage-stats">
+    <div id="homepage-stats-grid">
+      <div style="text-align:center;border-right:1px solid #e8e8e8;padding:0 8px;">
+        <div class="serif" style="font-size:46px;font-weight:600;letter-spacing:-0.03em;line-height:1;color:#0c0c0c;">500+</div>
+        <div style="font-size:10px;letter-spacing:0.18em;color:#555;margin-top:6px;">EVENTS / YEAR</div>
+      </div>
+      <div style="text-align:center;border-right:1px solid #e8e8e8;padding:0 8px;">
+        <div class="serif stat-cities-count" style="font-size:46px;font-weight:600;letter-spacing:-0.03em;line-height:1;color:#0c0c0c;">15</div>
+        <div style="font-size:10px;letter-spacing:0.18em;color:#555;margin-top:6px;">CITIES</div>
+      </div>
+      <div style="text-align:center;padding:0 8px;">
+        <div class="serif" style="font-size:46px;font-weight:600;letter-spacing:-0.03em;line-height:1;color:#0c0c0c;">4.9★</div>
+        <div style="font-size:10px;letter-spacing:0.18em;color:#555;margin-top:6px;">RATED</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░░ HOW IT WORKS ░░░ -->
+  <section id="how" class="section-z" style="background:#f9f9f9;border-top:1px solid #efefef;padding:96px 40px;">
+    <div style="max-width:980px;margin:0 auto;">
+
+      <!-- Section label -->
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:16px;">
+        <div style="width:40px;height:1px;background:#ccc;"></div>
+        <span style="font-size:10px;letter-spacing:0.24em;color:#555;">THE PROCESS</span>
+        <div style="width:40px;height:1px;background:#ccc;"></div>
+      </div>
+
+      <h2 class="serif" style="font-size:clamp(38px,4vw,60px);font-weight:600;letter-spacing:-0.02em;text-align:center;margin-bottom:72px;">How It Works</h2>
+
+      <div class="how-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:56px;">
+
+        <!-- 01 -->
+        <div style="text-align:center;">
+          <div style="display:flex;justify-content:center;margin-bottom:20px;">
+            <svg width="68" height="68" viewBox="0 0 68 68" fill="none">
+              <!-- Clipboard / form -->
+              <rect x="14" y="10" width="40" height="48" rx="2" class="ink" style="stroke-width:1.1;"/>
+              <rect x="24" y="6" width="20" height="9" rx="1.5" class="ink" style="stroke-width:1;"/>
+              <line x1="22" y1="28" x2="46" y2="28" class="ink" style="stroke-width:0.9;"/>
+              <line x1="22" y1="36" x2="46" y2="36" class="ink" style="stroke-width:0.9;"/>
+              <line x1="22" y1="44" x2="38" y2="44" class="ink" style="stroke-width:0.9;"/>
+              <!-- Tiny pen nib at top right corner -->
+              <polyline points="52,8 58,14 54,16 50,12" class="ink" style="stroke-width:0.9;"/>
+              <line x1="54" y1="16" x2="50" y2="20" class="ink" style="stroke-width:0.9;"/>
+            </svg>
+          </div>
+          <div class="serif" style="font-size:52px;font-weight:300;color:#ebebeb;line-height:1;margin-bottom:10px;">01</div>
+          <h3 class="serif" style="font-size:22px;font-weight:600;margin-bottom:12px;color:#0c0c0c;">Fill the Form</h3>
+          <p style="font-size:13px;color:#666;line-height:1.85;font-weight:300;">Five quick steps. Tell us your city, event type, logistics, must-haves, and contact details.</p>
+        </div>
+
+        <!-- 02 -->
+        <div style="text-align:center;">
+          <div style="display:flex;justify-content:center;margin-bottom:20px;">
+            <svg width="68" height="68" viewBox="0 0 68 68" fill="none">
+              <!-- Speech bubble -->
+              <path d="M10 18 Q10 10 18 10 L50 10 Q58 10 58 18 L58 38 Q58 46 50 46 L30 46 L18 58 L18 46 Q10 46 10 38 Z" class="ink" style="stroke-width:1.1;"/>
+              <line x1="22" y1="26" x2="46" y2="26" class="ink" style="stroke-width:0.9;"/>
+              <line x1="22" y1="34" x2="38" y2="34" class="ink" style="stroke-width:0.9;"/>
+            </svg>
+          </div>
+          <div class="serif" style="font-size:52px;font-weight:300;color:#ebebeb;line-height:1;margin-bottom:10px;">02</div>
+          <h3 class="serif" style="font-size:22px;font-weight:600;margin-bottom:12px;color:#0c0c0c;">We Reach Out</h3>
+          <p style="font-size:13px;color:#666;line-height:1.85;font-weight:300;">A local expert contacts you within 2 hours with a tailored quote and real availability. No bots.</p>
+        </div>
+
+        <!-- 03 -->
+        <div style="text-align:center;">
+          <div style="display:flex;justify-content:center;margin-bottom:20px;">
+            <svg width="68" height="68" viewBox="0 0 68 68" fill="none">
+              <!-- Mini party bus -->
+              <rect x="4" y="26" width="56" height="24" rx="4" class="ink" style="stroke-width:1.1;"/>
+              <circle cx="16" cy="52" r="8" class="ink" style="stroke-width:1.1;"/>
+              <circle cx="16" cy="52" r="3" class="ink" style="stroke-width:1;"/>
+              <circle cx="52" cy="52" r="8" class="ink" style="stroke-width:1.1;"/>
+              <circle cx="52" cy="52" r="3" class="ink" style="stroke-width:1;"/>
+              <rect x="8" y="30" width="10" height="8" rx="1" class="ink" style="stroke-width:0.9;"/>
+              <rect x="22" y="30" width="10" height="8" rx="1" class="ink" style="stroke-width:0.9;"/>
+              <rect x="36" y="30" width="10" height="8" rx="1" class="ink" style="stroke-width:0.9;"/>
+              <!-- Sparkle above -->
+              <line x1="58" y1="12" x2="58" y2="20" class="ink" style="stroke-width:1;"/>
+              <line x1="54" y1="16" x2="62" y2="16" class="ink" style="stroke-width:1;"/>
+              <line x1="55" y1="13" x2="61" y2="19" class="ink" style="stroke-width:0.8;"/>
+              <line x1="61" y1="13" x2="55" y2="19" class="ink" style="stroke-width:0.8;"/>
+            </svg>
+          </div>
+          <div class="serif" style="font-size:52px;font-weight:300;color:#ebebeb;line-height:1;margin-bottom:10px;">03</div>
+          <h3 class="serif" style="font-size:22px;font-weight:600;margin-bottom:12px;color:#0c0c0c;">Ride in Style</h3>
+          <p style="font-size:13px;color:#666;line-height:1.85;font-weight:300;">Confirm, show up, and leave the details to us. Your night, your way.</p>
+        </div>
+
+      </div>
+
+      <!-- Bottom CTA -->
+      <div style="text-align:center;margin-top:64px;">
+        <a href="#quote" class="cta-btn filled">BOOK MY RIDE →</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ░░░ FOOTER ░░░ -->
+  <footer class="section-z" style="border-top:1px solid #ebebeb;padding:52px 40px;">
+    <div style="max-width:1200px;margin:0 auto;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:32px;margin-bottom:40px;">
+        <div>
+          <div style="width:42px;height:82px;margin-bottom:8px;background-image:url('local_party_bus_logo_transparent.png');background-size:225px 150px;background-position:-48px -36px;background-repeat:no-repeat;"></div>
+          <p style="font-size:12px;color:#777;line-height:1.7;max-width:220px;font-weight:300;">Party buses, sprinter vans, limos, and trolleys — custom-quoted and delivered across the country.</p>
+          <!-- Accent line -->
+          <div style="display:flex;align-items:center;gap:6px;margin-top:14px;">
+            <span class="adot" style="background:#f59e0b;width:5px;height:5px;"></span>
+            <span class="adot" style="background:#db2777;width:5px;height:5px;"></span>
+            <span class="adot" style="background:#7c3aed;width:5px;height:5px;"></span>
+          </div>
+        </div>
+        <div style="display:flex;gap:48px;flex-wrap:wrap;">
+          <div>
+            <p style="font-size:10px;letter-spacing:0.18em;color:#888;margin-bottom:14px;">COMPANY</p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <a href="#" style="font-size:13px;color:#555;text-decoration:none;font-weight:300;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">About</a>
+              <a href="#how" style="font-size:13px;color:#555;text-decoration:none;font-weight:300;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">How It Works</a>
+              <a href="fleet.html" style="font-size:13px;color:#555;text-decoration:none;font-weight:300;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">Fleet</a>
+            </div>
+          </div>
+          <div>
+            <p style="font-size:10px;letter-spacing:0.18em;color:#888;margin-bottom:14px;">LEGAL</p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <a href="#" style="font-size:13px;color:#555;text-decoration:none;font-weight:300;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">Privacy</a>
+              <a href="#" style="font-size:13px;color:#555;text-decoration:none;font-weight:300;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">Terms</a>
+              <a href="#" style="font-size:13px;color:#555;text-decoration:none;font-weight:300;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">Contact</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="border-top:1px solid #f0f0f0;padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <p style="font-size:11px;color:#888;letter-spacing:0.06em;">© 2025 Charter Transportation. All rights reserved.</p>
+        <!-- Pen decoration -->
+        <svg width="120" height="16" viewBox="0 0 120 16" fill="none" style="opacity:0.2;">
+          <path d="M0 8 Q30 2 60 8 Q90 14 120 8" class="ink" style="stroke-width:0.8;"/>
+        </svg>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ── Set date minimum to today (no past dates) ──
+    document.getElementById('f-date').min = new Date().toLocaleDateString('en-CA');
+
+    // ── City autocomplete — populated from cities.json ──
+    let CITIES = [];
+    fetch('/cities.json').then(r => r.json()).then(cities => {
+      CITIES = cities.map(c => `${c.city}, ${c.state}`);
+      document.querySelectorAll('.stat-cities-count').forEach(el => el.textContent = cities.length);
+    }).catch(() => {});
+
+    function filterCities(input) {
+      const val = input.value.trim().toLowerCase();
+      const chips = document.getElementById('city-chips');
+      if (!val) { chips.style.display = 'none'; return; }
+      const matches = CITIES.filter(c => c.toLowerCase().startsWith(val) || c.toLowerCase().includes(val)).slice(0, 3);
+      if (!matches.length) { chips.style.display = 'none'; return; }
+      chips.innerHTML = matches.map(c =>
+        `<div class="city-chip" onmousedown="selectCity('${c.replace(/'/g,"\\'")}','${c.replace(/'/g,"\\'")}')">${c}</div>`
+      ).join('');
+      chips.style.display = 'grid';
+    }
+
+    const CITY_NEIGHBORHOOD = {
+      'Miami, FL': 'South Beach, Miami',
+      'Chicago, IL': 'Lincoln Park, Chicago',
+      'Nashville, TN': 'The Gulch, Nashville',
+      'Dallas, TX': 'Deep Ellum, Dallas',
+      'Los Angeles, CA': 'West Hollywood, Los Angeles',
+      'New York, NY': 'Midtown Manhattan, New York',
+      'Las Vegas, NV': 'The Strip, Las Vegas',
+      'Houston, TX': 'Midtown, Houston',
+      'Atlanta, GA': 'Buckhead, Atlanta',
+      'Orlando, FL': 'International Drive, Orlando',
+      'Fort Lauderdale, FL': 'Las Olas Blvd, Fort Lauderdale',
+      'San Diego, CA': 'Gaslamp Quarter, San Diego',
+      'San Francisco, CA': 'North Beach, San Francisco',
+      'Austin, TX': '6th Street, Austin',
+      'New Orleans, LA': 'French Quarter, New Orleans',
+      'Phoenix, AZ': 'Scottsdale Old Town, Phoenix',
+      'Scottsdale, AZ': 'Old Town, Scottsdale',
+      'Tampa, FL': 'Ybor City, Tampa',
+      'St. Petersburg, FL': 'Downtown, St. Pete',
+      'Minneapolis, MN': 'Uptown, Minneapolis',
+      'Denver, CO': 'LoDo, Denver',
+      'Seattle, WA': 'Capitol Hill, Seattle',
+      'Charlotte, NC': 'Uptown, Charlotte',
+      'Raleigh, NC': 'Downtown, Raleigh',
+      'Philadelphia, PA': 'Old City, Philadelphia',
+      'Baltimore, MD': 'Inner Harbor, Baltimore',
+      'Boston, MA': 'Back Bay, Boston',
+      'Detroit, MI': 'Downtown, Detroit',
+      'Pittsburgh, PA': 'South Side, Pittsburgh',
+      'Cleveland, OH': 'East 4th Street, Cleveland',
+      'Columbus, OH': 'Short North, Columbus',
+      'Cincinnati, OH': 'Over-the-Rhine, Cincinnati',
+      'Kansas City, MO': 'Power & Light District, Kansas City',
+      'St. Louis, MO': 'Soulard, St. Louis',
+      'Milwaukee, WI': 'Brady Street, Milwaukee',
+      'Baton Rouge, LA': 'Downtown, Baton Rouge',
+      'Memphis, TN': 'Beale Street, Memphis',
+      'Knoxville, TN': 'Market Square, Knoxville',
+      'Louisville, KY': 'NuLu, Louisville',
+      'Lexington, KY': 'Downtown, Lexington',
+      'Richmond, VA': 'Carytown, Richmond',
+      'Norfolk, VA': 'Ghent, Norfolk',
+      'Indianapolis, IN': 'Broad Ripple, Indianapolis',
+      'Salt Lake City, UT': 'Downtown, Salt Lake City',
+      'Portland, OR': 'Pearl District, Portland',
+      'Sacramento, CA': 'Midtown, Sacramento',
+      'San Jose, CA': 'Downtown, San Jose',
+      'Anaheim, CA': 'Downtown, Anaheim',
+      'Riverside, CA': 'Downtown, Riverside',
+      'Bakersfield, CA': 'Downtown, Bakersfield',
+      'Fresno, CA': 'Tower District, Fresno',
+      'Stockton, CA': 'Downtown, Stockton',
+      'Reno, NV': 'Midtown, Reno',
+      'Henderson, NV': 'Water Street, Henderson',
+      'Albuquerque, NM': 'Old Town, Albuquerque',
+      'Tucson, AZ': '4th Avenue, Tucson',
+      'El Paso, TX': 'Downtown, El Paso',
+      'San Antonio, TX': 'River Walk, San Antonio',
+      'Corpus Christi, TX': 'Downtown, Corpus Christi',
+      'Fort Worth, TX': 'Sundance Square, Fort Worth',
+      'Plano, TX': 'Legacy West, Plano',
+      'Arlington, TX': 'Downtown, Arlington',
+      'Tallahassee, FL': 'Midtown, Tallahassee',
+      'Jacksonville, FL': 'Riverside, Jacksonville',
+      'Boise, ID': 'Downtown, Boise',
+      'Spokane, WA': 'Downtown, Spokane',
+      'Tacoma, WA': 'Stadium District, Tacoma',
+      'Anchorage, AK': 'Downtown, Anchorage',
+      'Buffalo, NY': 'Allentown, Buffalo',
+      'Rochester, NY': 'Park Avenue, Rochester',
+      'Newark, NJ': 'Ironbound, Newark',
+      'Providence, RI': 'College Hill, Providence',
+      'Grand Rapids, MI': 'Downtown, Grand Rapids',
+      'Dayton, OH': 'Oregon District, Dayton',
+      'Akron, OH': 'Downtown, Akron',
+      'Birmingham, AL': '5 Points South, Birmingham',
+      'Little Rock, AR': 'River Market, Little Rock',
+      'Greensboro, NC': 'Downtown, Greensboro',
+      'Durham, NC': 'Ninth Street, Durham',
+      'Madison, WI': 'State Street, Madison',
+      'Irvine, CA': 'Spectrum Center, Irvine',
+      'Aurora, CO': 'Downtown, Aurora',
+      'Colorado Springs, CO': 'Old Colorado City',
+    };
+
+    function updatePickupPlaceholder(cityDisplay) {
+      const input = document.getElementById('f-pickup-location');
+      if (!input) return;
+      // Match by city name (strip state for partial lookup)
+      const neighborhood = CITY_NEIGHBORHOOD[cityDisplay];
+      if (neighborhood) {
+        input.placeholder = `e.g. ${neighborhood}, near the airport`;
+      } else {
+        const cityName = cityDisplay.replace(/,\s*[A-Z]{2}$/, '');
+        input.placeholder = `e.g. Downtown ${cityName}, near the airport`;
+      }
+    }
+
+    function selectCity(display, val) {
+      const input = document.getElementById('f-city');
+      const chips = document.getElementById('city-chips');
+      input.value = display;
+      chips.innerHTML = `<div class="city-chip active" onclick="clearCity()">${display} ×</div>`;
+      chips.style.display = 'grid';
+      chips.style.gridTemplateColumns = 'auto';
+      updatePickupPlaceholder(display);
+      gtag('event', 'form_step_1_city_selected', { city: display });
+    }
+
+    function clearCity() {
+      document.getElementById('f-city').value = '';
+      const chips = document.getElementById('city-chips');
+      chips.style.display = 'none';
+      document.getElementById('f-city').focus();
+    }
+
+    function hideCities() {
+      setTimeout(() => {
+        const chips = document.getElementById('city-chips');
+        // Only hide if no active selection
+        if (!chips.querySelector('.active')) chips.style.display = 'none';
+      }, 180);
+    }
+
+    // ── Bot protection ──
+    (function() {
+      // 1. Record load time for time-gate check
+      window._formT0 = Date.now();
+
+      // 2. Track genuine human interaction (mouse / keyboard / touch)
+      let _humanFlag = false;
+      ['mousemove', 'keydown', 'touchstart', 'scroll'].forEach(ev =>
+        document.addEventListener(ev, () => { _humanFlag = true; }, { once: true, passive: true })
+      );
+      window._isHuman = () => _humanFlag;
+
+      // 3. Honeypot: built via JS so screen-readers and real users never encounter it
+      const _hp = document.createElement('input');
+      _hp.type = 'text';
+      _hp.name = 'website'; // common bot auto-fill target
+      _hp.setAttribute('tabindex', '-1');
+      _hp.setAttribute('aria-hidden', 'true');
+      _hp.setAttribute('autocomplete', 'off');
+      _hp.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;';
+      document.querySelector('#quote .form-card')?.appendChild(_hp);
+      window._hp = _hp;
+    })();
+
+    // Step navigation counter — incremented each time the user advances a step
+    window._stepsNav = 0;
+
+    let cur = 1;
+    const steps = 5;
+    const names = ['Location', 'Event Type', 'Logistics', 'Must-Haves', 'Contact'];
+
+    function ui() {
+      [1,2,3,4,5].forEach(i => {
+        const d = document.getElementById('d'+i);
+        d.classList.toggle('on', i <= cur);
+      });
+      document.getElementById('slabel').textContent = `STEP ${cur} OF ${steps}`;
+      document.getElementById('sname').textContent = names[cur-1];
+      document.getElementById('bbk').style.display = cur > 1 ? 'block' : 'none';
+      document.getElementById('bnx').textContent = cur === steps ? 'SUBMIT →' : 'NEXT →';
+    }
+
+    function show(id) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('show','anim'));
+      const el = document.getElementById(id);
+      el.classList.add('show');
+      requestAnimationFrame(() => el.classList.add('anim'));
+    }
+
+    function busLevel(level) {
+      const svg = document.getElementById('bus-svg');
+      for (let i = 1; i <= level; i++) svg.classList.add('bl' + i);
+    }
+
+    function celebrateBus() {
+      busLevel(4);
+      const wrap = document.getElementById('bus-wrap');
+      document.getElementById('disco-wrap').classList.add('show');
+      wrap.classList.add('shaking');
+      show('s-ok');
+      document.getElementById('fnav').style.display = 'none';
+      document.getElementById('dots-row').style.opacity = '0.3';
+      document.getElementById('slabel').textContent = 'SUBMITTED';
+      document.getElementById('sname').textContent = '';
+      setTimeout(() => {
+        wrap.classList.remove('shaking');
+        document.getElementById('disco-wrap').classList.remove('show');
+      }, 10000);
+    }
+
+    function showErr(msg) {
+      const el = document.getElementById('form-error');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+    function clearErr() {
+      const el = document.getElementById('form-error');
+      el.style.display = 'none';
+      el.textContent = '';
+    }
+
+    function nxt() {
+      clearErr();
+      if (cur < steps) {
+        busLevel(cur);
+        // When leaving Step 1, sync placeholder from whatever is typed
+        if (cur === 1) {
+          const cityVal = document.getElementById('f-city').value.trim();
+          if (cityVal) updatePickupPlaceholder(cityVal);
+        }
+        window._stepsNav++;
+        gtag('event', 'form_step_completed', { step_number: cur });
+        const _sEvt = { 1: 'form_step_1_next', 2: 'form_step_2_next', 3: 'form_step_3_next', 4: 'form_step_4_next' }[cur];
+        if (_sEvt) gtag('event', _sEvt);
+        cur++; show('s'+cur); ui();
+      } else {
+        submitForm();
+      }
+    }
+
+    async function submitForm() {
+      const btn = document.getElementById('bnx');
+      const errEl = document.getElementById('form-error');
+      clearErr();
+
+      // Validate all required fields before submitting
+      const missing = [];
+      if (!document.getElementById('f-city')?.value.trim())             missing.push('City');
+      if (!document.querySelector('#s2 .opt.sel'))                      missing.push('Event Type');
+      if (!document.getElementById('f-date')?.value)                    missing.push('Event Date');
+      if (!document.getElementById('f-time-h')?.value)                  missing.push('Pickup Time');
+      if (!document.getElementById('f-duration')?.value)                missing.push('Duration');
+      if (!document.getElementById('f-guests')?.value)                  missing.push('Guest Count');
+      if (!document.getElementById('f-pickup-location')?.value.trim())  missing.push('Pickup Area');
+      if (!document.getElementById('f-name')?.value.trim())             missing.push('Name');
+      if (!document.getElementById('f-email')?.value.trim())            missing.push('Email');
+      if (!document.getElementById('f-phone')?.value.trim())            missing.push('Phone');
+      if (missing.length) {
+        showErr('Please fill in the following before submitting: ' + missing.join(', ') + '.');
+        return;
+      }
+
+      // ── Bot protection gate ──
+      const _elapsed  = Date.now() - (window._formT0 || 0);
+      const _hpFilled = !!(window._hp?.value);
+      const _navOk    = (window._stepsNav || 0) >= 4;
+      const _humanOk  = window._isHuman?.() ?? true;
+      if (_hpFilled || _elapsed < 8000 || !_navOk || !_humanOk) {
+        // Silent fake-success: bot thinks it worked, no data sent
+        celebrateBus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'SENDING…';
+
+      const timeH = document.getElementById('f-time-h')?.value || '';
+      const timeM = document.getElementById('f-time-m')?.value || '';
+      const timeAmpm = document.getElementById('f-time-ampm')?.value || '';
+      const pickupTime = timeH ? `${timeH}:${timeM} ${timeAmpm}` : '';
+
+      const eventTypeEl = document.querySelector('#s2 .opt.sel');
+      const vehiclePrefEl = document.querySelector('#s4 [onclick*="vpref"].opt.sel');
+      const amenities = Array.from(document.querySelectorAll('#musthave-grid .mopt.sel'))
+        .map(el => el.textContent.trim()).join(', ');
+
+      const payload = {
+        name:               document.getElementById('f-name')?.value.trim() || '',
+        email:              document.getElementById('f-email')?.value.trim() || '',
+        phone:              document.getElementById('f-phone')?.value.trim() || '',
+        city:               document.getElementById('f-city')?.value.trim() || '',
+        eventType:          eventTypeEl ? eventTypeEl.textContent.trim() : '',
+        eventDate:          document.getElementById('f-date')?.value || '',
+        pickupTime,
+        duration:           document.getElementById('f-duration')?.value || '',
+        guestCount:         document.getElementById('f-guests')?.value || '',
+        pickupArea:         document.getElementById('f-pickup-location')?.value.trim() || '',
+        vehiclePreference:  vehiclePrefEl ? vehiclePrefEl.textContent.trim() : '',
+        amenities,
+        additionalNotes:    document.getElementById('f-notes')?.value.trim() || '',
+        timestamp:          new Date().toISOString(),
+        sourcePage:         window.location.href,
+      };
+
+      try {
+        const response = await fetch('https://hook.us2.make.com/c1d3cx3k92o95qxltrp1b9g7t26byxdk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        celebrateBus();
+        gtag('event', 'quote_form_submitted', {
+          city: payload.city,
+          event_type: payload.eventType,
+          guest_count: payload.guestCount,
+          vehicle_preference: payload.vehiclePreference
+        });
+        gtag('event', 'form_submit', {
+          city: payload.city,
+          event_type: payload.eventType,
+          guest_count: payload.guestCount,
+          vehicle_preference: payload.vehiclePreference
+        });
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'SUBMIT →';
+        errEl.textContent = 'Something went wrong — please try again.';
+        errEl.style.display = 'block';
+      }
+    }
+
+    function prev() {
+      if (cur > 1) { cur--; show('s'+cur); ui(); }
+    }
+
+    function pick(el, group) {
+      const already = el.classList.contains('sel');
+      el.parentElement.querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+      if (!already) el.classList.add('sel');
+    }
+
+    // Multi-select toggle for must-haves
+    function tog(el) {
+      // Deselect "No preference" if a real option is picked
+      const grid = document.getElementById('musthave-grid');
+      grid.querySelector('.nopr').classList.remove('sel');
+      el.classList.toggle('sel');
+    }
+
+    function togNoPref(el) {
+      const grid = document.getElementById('musthave-grid');
+      // Deselect all others
+      grid.querySelectorAll('.mopt:not(.nopr)').forEach(o => o.classList.remove('sel'));
+      el.classList.toggle('sel');
+    }
+
+    ui();
+
+    // ── Time picker ──
+    (function initTimePicker() {
+      const hours = ['1','2','3','4','5','6','7','8','9','10','11','12'];
+      const mins  = ['00','15','30','45'];
+      const ampm  = ['AM','PM'];
+      let sel = { h: '8', m: '00', ampm: 'PM' };
+
+      function buildCol(colId, items, key) {
+        const wrap = document.getElementById(colId);
+        if (!wrap) return;
+        items.forEach(v => {
+          const opt = document.createElement('div');
+          opt.className = 'tp-option' + (sel[key] === v ? ' sel' : '');
+          opt.textContent = v;
+          opt.addEventListener('click', () => {
+            sel[key] = v;
+            wrap.querySelectorAll('.tp-option').forEach(o => o.classList.remove('sel'));
+            opt.classList.add('sel');
+            updateDisplay();
+          });
+          wrap.appendChild(opt);
+        });
+      }
+
+      function updateDisplay() {
+        const d = document.getElementById('tp-display');
+        if (d) d.textContent = sel.h + ':' + sel.m + ' ' + sel.ampm;
+        const fh = document.getElementById('f-time-h');
+        const fm = document.getElementById('f-time-m');
+        const fa = document.getElementById('f-time-ampm');
+        if (fh) fh.value = sel.h;
+        if (fm) fm.value = sel.m;
+        if (fa) fa.value = sel.ampm;
+      }
+
+      buildCol('tp-h-col', hours, 'h');
+      buildCol('tp-m-col', mins, 'm');
+      buildCol('tp-ampm-col', ampm, 'ampm');
+      updateDisplay();
+
+      const trigger = document.getElementById('tp-trigger');
+      const panel   = document.getElementById('tp-panel');
+      const doneBtn = document.getElementById('tp-done-btn');
+      if (trigger && panel) {
+        trigger.addEventListener('click', e => {
+          e.stopPropagation();
+          panel.classList.toggle('open');
+        });
+        doneBtn && doneBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          panel.classList.remove('open');
+        });
+      }
+    })();
+
+    // ── Duration picker ──
+    (function initDurPicker() {
+      const options = ['2 hrs', '3 hrs', '4 hrs', '5–6 hrs', '6+ hrs'];
+      const wrap = document.getElementById('dur-opts');
+      if (!wrap) return;
+      options.forEach(v => {
+        const opt = document.createElement('div');
+        opt.className = 'tp-option';
+        opt.textContent = v;
+        opt.style.textAlign = 'left';
+        opt.style.padding = '8px 12px';
+        opt.addEventListener('click', () => {
+          wrap.querySelectorAll('.tp-option').forEach(o => o.classList.remove('sel'));
+          opt.classList.add('sel');
+          const disp = document.getElementById('dur-display');
+          if (disp) { disp.textContent = v; disp.style.color = '#0c0c0c'; }
+          const hid = document.getElementById('f-duration');
+          if (hid) hid.value = v;
+          document.getElementById('dur-panel').classList.remove('open');
+        });
+        wrap.appendChild(opt);
+      });
+      const trigger = document.getElementById('dur-trigger');
+      const panel   = document.getElementById('dur-panel');
+      if (trigger && panel) {
+        trigger.addEventListener('click', e => {
+          e.stopPropagation();
+          panel.classList.toggle('open');
+        });
+      }
+    })();
+
+    // Mobile nav toggle
+    function toggleMobMenu() {
+      document.getElementById('mob-menu-btn').classList.toggle('open');
+      document.getElementById('mob-menu').classList.toggle('open');
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', e => {
+      if (!e.target.closest('nav')) {
+        const btn = document.getElementById('mob-menu-btn');
+        const menu = document.getElementById('mob-menu');
+        if (btn) btn.classList.remove('open');
+        if (menu) menu.classList.remove('open');
+      }
+      if (!e.target.closest('.nav-cities')) {
+        document.querySelectorAll('.nav-cities.open').forEach(el => el.classList.remove('open'));
+      }
+      if (!e.target.closest('#tp-wrap')) {
+        const p = document.getElementById('tp-panel');
+        if (p) p.classList.remove('open');
+      }
+      if (!e.target.closest('#dur-wrap')) {
+        const p = document.getElementById('dur-panel');
+        if (p) p.classList.remove('open');
+      }
+    });
+
+    // ── GA4: CTA button clicks ──
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('.cta-btn, .mob-cta, .mob-nav-cta');
+      if (btn) {
+        gtag('event', 'cta_click', {
+          button_text: btn.textContent.trim(),
+          page: window.location.pathname || '/'
+        });
+      }
+    });
+
+    // ── GA4: City page link clicks ──
+    document.addEventListener('click', e => {
+      const link = e.target.closest('.city-option');
+      if (link) {
+        const cityName = link.textContent.replace(/[A-Z]{2}\s*$/, '').trim();
+        gtag('event', 'city_page_click', { destination_city: cityName });
+      }
+    });
+
+    // ── GA4: Nav clicks ──
+    document.addEventListener('click', e => {
+      const navEl = e.target.closest('nav a, nav button.cities-trigger');
+      if (navEl) {
+        gtag('event', 'nav_click', {
+          link_text: navEl.textContent.trim(),
+          page: window.location.pathname || '/'
+        });
+      }
+    });
+
+    // ── GA4: Get A Quote CTA clicks (homepage) ──
+    document.addEventListener('click', e => {
+      const qBtn = e.target.closest('a[href="#quote"]');
+      if (qBtn) {
+        gtag('event', 'cta_get_quote_click', { page: window.location.pathname || '/' });
+      }
+    });
+
+    // ── GA4: City CTA clicks (homepage nav/dropdown) ──
+    document.addEventListener('click', e => {
+      const cityLink = e.target.closest('.city-option');
+      if (cityLink) {
+        const cityName = cityLink.textContent.replace(/[A-Z]{2}\s*$/, '').trim();
+        gtag('event', 'city_cta_click', { city_name: cityName });
+      }
+    });
+
+    // ── GA4: Fleet link clicks (homepage) ──
+    document.addEventListener('click', e => {
+      const fleetLink = e.target.closest('a[href="fleet.html"]');
+      if (fleetLink) {
+        gtag('event', 'fleet_section_click', { vehicle_type: fleetLink.textContent.trim() });
+      }
+    });
+  </script>
+</body>
+</html>

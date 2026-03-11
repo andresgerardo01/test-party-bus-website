@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ — CHARTER Party Bus Rentals</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: #ffffff;
+      color: #0c0c0c;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    h1, h2, h3, h4, h5, h6 { color: #0c0c0c !important; -webkit-font-smoothing: antialiased; }
+    .serif { font-family: 'Cormorant Garamond', serif; }
+
+    /* ── Floating orbs ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+    @keyframes fl1 { 0%,100%{transform:translate(0,0)} 25%{transform:translate(120px,-90px)} 55%{transform:translate(-80px,140px)} 80%{transform:translate(60px,-40px)} }
+    @keyframes fl2 { 0%,100%{transform:translate(0,0)} 30%{transform:translate(-150px,80px)} 60%{transform:translate(100px,-120px)} 85%{transform:translate(-60px,60px)} }
+    @keyframes fl3 { 0%,100%{transform:translate(0,0)} 35%{transform:translate(90px,160px)} 65%{transform:translate(-130px,-80px)} 90%{transform:translate(70px,40px)} }
+
+    /* ── Nav ── */
+    nav { position: relative; z-index: 20; }
+
+    /* ── Cities dropdown ── */
+    .nav-cities { position: relative; }
+    .cities-trigger {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 13px; letter-spacing: 0.08em; color: #555;
+      background: none; border: none; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-weight: 300;
+      padding: 0;
+      transition: color 0.2s;
+    }
+    .cities-trigger:hover { color: #0c0c0c; }
+    .cities-trigger svg { transition: transform 0.2s; }
+    .nav-cities:hover .cities-trigger svg,
+    .nav-cities.open .cities-trigger svg { transform: rotate(180deg); }
+    .cities-dropdown {
+      position: absolute; top: calc(100% + 14px); left: 50%;
+      transform: translateX(-50%);
+      background: #fff; border: 1px solid #ebebeb;
+      min-width: 180px;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      transform: translateX(-50%) translateY(-6px);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);
+      z-index: 100;
+    }
+    .nav-cities:hover .cities-dropdown,
+    .nav-cities.open .cities-dropdown {
+      opacity: 1; visibility: visible; pointer-events: all;
+      transform: translateX(-50%) translateY(0);
+    }
+    .city-option {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 16px;
+      font-size: 13px; color: #444; text-decoration: none;
+      font-family: 'DM Sans', sans-serif; font-weight: 300;
+      border-bottom: 1px solid #f5f5f5;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .city-option:last-child { border-bottom: none; }
+    .city-option:hover { background: #fafafa; color: #0c0c0c; }
+    .city-option .city-state {
+      font-size: 10px; letter-spacing: 0.12em; color: #aaa;
+      margin-left: 10px;
+    }
+    @media (max-width: 767px) {
+      .nav-cities { display: none; }
+    }
+
+    /* ── CTA button ── */
+    .cta-btn {
+      display: inline-block;
+      border: 1px solid #0c0c0c;
+      padding: 14px 32px;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      background: transparent;
+      color: #0c0c0c;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+    .cta-btn:hover { background: #0c0c0c; color: #fff; }
+    .cta-btn.filled { background: #0c0c0c; color: #fff; }
+    .cta-btn.filled:hover { background: #333; }
+
+    /* ── Accent dot ── */
+    .adot {
+      display: inline-block;
+      width: 6px; height: 6px; border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Section z ── */
+    .section-z { position: relative; z-index: 1; }
+
+    /* ── Nav text link ── */
+    .nav-text-link {
+      font-size: 13px; letter-spacing: 0.08em; color: #555; text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-text-link:hover { color: #0c0c0c; }
+    .nav-text-link.active { color: #0c0c0c; }
+
+    /* ── Mobile hamburger nav ── */
+    .mob-menu-btn {
+      display: none; flex-direction: column; justify-content: center;
+      gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; z-index: 30;
+    }
+    .mob-menu-btn span {
+      display: block; width: 22px; height: 1.5px; background: #0c0c0c;
+      transition: transform 0.22s, opacity 0.22s; transform-origin: center;
+    }
+    .mob-menu-btn.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .mob-menu-btn.open span:nth-child(2) { opacity: 0; }
+    .mob-menu-btn.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+    .mob-nav-cta {
+      display: none; font-size: 10px; letter-spacing: 0.12em; font-weight: 500;
+      font-family: 'DM Sans', sans-serif; color: #0c0c0c; text-decoration: none;
+      border: 1px solid #0c0c0c; padding: 8px 12px; white-space: nowrap;
+      transition: background 0.2s, color 0.2s;
+    }
+    .mob-nav-cta:hover { background: #0c0c0c; color: #fff; }
+    .mob-menu {
+      display: none; position: absolute; top: 100%; left: 0; right: 0;
+      background: #fff; border-bottom: 1px solid #f0f0f0;
+      z-index: 25; padding: 0; box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+    .mob-menu.open { display: block; }
+    .mob-menu a {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; font-size: 13px; letter-spacing: 0.08em; color: #555;
+      text-decoration: none; border-bottom: 1px solid #f5f5f5;
+      font-family: 'DM Sans', sans-serif; font-weight: 300;
+      transition: background 0.15s, color 0.15s;
+    }
+    .mob-menu a:last-child { border-bottom: none; }
+    .mob-menu a:hover { background: #fafafa; color: #0c0c0c; }
+    .mob-menu a.active { color: #0c0c0c; font-weight: 500; }
+    .mob-menu a.mob-cta {
+      background: #0c0c0c; color: #fff; font-weight: 500; letter-spacing: 0.15em;
+      justify-content: center; margin: 12px 20px 16px; padding: 14px 20px;
+      border: 1px solid #0c0c0c; border-bottom: 1px solid #0c0c0c;
+    }
+    .mob-menu a.mob-cta:hover { background: #333; border-color: #333; }
+    .mob-cities-header {
+      padding: 10px 20px 6px; font-size: 9px; letter-spacing: 0.2em; color: #aaa;
+      font-family: 'DM Sans', sans-serif; border-bottom: none !important;
+    }
+    .mob-cities-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+      border-bottom: 1px solid #f5f5f5;
+    }
+    .mob-cities-grid a { border-bottom: none !important; border-right: 1px solid #f5f5f5; font-size: 12px; padding: 12px 16px; }
+    .mob-cities-grid a:nth-child(even) { border-right: none; }
+
+    @media (max-width: 767px) {
+      .nav-text-link { display: none; }
+      nav .cta-btn { display: none; }
+      .mob-menu-btn { display: flex; }
+      .mob-nav-cta { display: inline-block; }
+      nav { position: relative; }
+      .nav-inner { padding: 14px 20px !important; }
+      footer { padding: 36px 20px !important; }
+    }
+
+    /* ── Accordion ── */
+    .faq-item {
+      border-bottom: 1px solid #efefef;
+    }
+    .faq-item:first-child {
+      border-top: 1px solid #efefef;
+    }
+    .faq-question {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      width: 100%;
+      padding: 24px 0;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 16px;
+      letter-spacing: 0.01em;
+      color: #0c0c0c;
+      transition: color 0.2s;
+    }
+    .faq-question:hover { color: #333; }
+    .faq-question:focus-visible {
+      outline: 2px solid #0c0c0c;
+      outline-offset: 2px;
+    }
+    .faq-icon {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      position: relative;
+    }
+    .faq-icon::before,
+    .faq-icon::after {
+      content: '';
+      position: absolute;
+      background: #0c0c0c;
+      border-radius: 1px;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+    }
+    .faq-icon::before {
+      width: 12px; height: 1px;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .faq-icon::after {
+      width: 1px; height: 12px;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .faq-item.open .faq-icon::after {
+      transform: translate(-50%, -50%) rotate(90deg);
+      opacity: 0;
+    }
+    .faq-answer {
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .faq-answer-inner {
+      padding-bottom: 24px;
+      font-size: 15px;
+      line-height: 1.8;
+      color: #555;
+      font-weight: 300;
+      max-width: 640px;
+    }
+  </style>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-D10TG36SP4"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-D10TG36SP4');
+  </script>
+</head>
+<body>
+
+  <!-- ░░░ FLOATING ORBS ░░░ -->
+  <div class="orb" style="width:380px;height:380px;background:#f59e0b;top:2%;left:2%;animation:fl1 22s ease-in-out infinite;"></div>
+  <div class="orb" style="width:300px;height:300px;background:#7c3aed;top:60%;left:72%;animation:fl2 28s ease-in-out infinite;"></div>
+  <div class="orb" style="width:260px;height:260px;background:#059669;top:30%;left:85%;animation:fl3 19s ease-in-out infinite;"></div>
+
+  <!-- ░░░ NAV ░░░ -->
+  <nav style="border-bottom:1px solid #f0f0f0;background:#fff;">
+    <div class="nav-inner" style="max-width:1200px;margin:0 auto;padding:10px 40px;display:flex;align-items:center;justify-content:space-between;">
+      <a href="index.html" style="display:flex;align-items:center;height:80px;overflow:hidden;line-height:0;"><img src="local_party_bus_logo_transparent.png" alt="Local Party Bus" style="height:140px;width:auto;display:block;"></a>
+      <div style="display:flex;align-items:center;gap:32px;">
+        <a href="index.html#how" class="nav-text-link">How It Works</a>
+        <!-- Cities dropdown -->
+        <div class="nav-cities">
+          <button class="cities-trigger" aria-haspopup="true" aria-expanded="false" onclick="this.closest('.nav-cities').classList.toggle('open')">
+            CITIES
+            <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </button>
+          <div class="cities-dropdown" role="menu">
+            <a href="/party-bus-rental-miami" class="city-option" role="menuitem">Miami <span class="city-state">FL</span></a>
+            <a href="/party-bus-rental-nashville" class="city-option" role="menuitem">Nashville <span class="city-state">TN</span></a>
+            <a href="/party-bus-rental-chicago" class="city-option" role="menuitem">Chicago <span class="city-state">IL</span></a>
+            <a href="/party-bus-rental-dallas" class="city-option" role="menuitem">Dallas <span class="city-state">TX</span></a>
+            <a href="/party-bus-rental-los-angeles" class="city-option" role="menuitem">Los Angeles <span class="city-state">CA</span></a>
+            <a href="/party-bus-rental-houston" class="city-option" role="menuitem">Houston <span class="city-state">TX</span></a>
+            <a href="/party-bus-rental-las-vegas" class="city-option" role="menuitem">Las Vegas <span class="city-state">NV</span></a>
+            <a href="/party-bus-rental-new-york" class="city-option" role="menuitem">New York <span class="city-state">NY</span></a>
+            <a href="/party-bus-rental-atlanta" class="city-option" role="menuitem">Atlanta <span class="city-state">GA</span></a>
+            <a href="/party-bus-rental-orlando" class="city-option" role="menuitem">Orlando <span class="city-state">FL</span></a>
+          </div>
+        </div>
+        <a href="fleet.html" class="nav-text-link">Fleet</a>
+        <a href="faq.html" class="nav-text-link active">FAQ</a>
+        <a href="index.html#quote" class="cta-btn nav-cta-desktop" style="padding:10px 22px;font-size:11px;">GET A QUOTE</a>
+        <!-- Mobile: compact CTA + hamburger -->
+        <a href="index.html#quote" class="mob-nav-cta">GET A QUOTE</a>
+        <button class="mob-menu-btn" id="mob-menu-btn" aria-label="Open menu" onclick="toggleMobMenu()">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile dropdown menu -->
+    <div class="mob-menu" id="mob-menu">
+      <a href="index.html">Home</a>
+      <a href="index.html#how">How It Works</a>
+      <a href="fleet.html">Fleet</a>
+      <a href="faq.html" class="active">FAQ
+        <svg width="6" height="6" viewBox="0 0 6 6" fill="none"><circle cx="3" cy="3" r="2.5" fill="#0c0c0c"/></svg>
+      </a>
+      <div class="mob-cities-header">CITIES</div>
+      <div class="mob-cities-grid">
+        <a href="/party-bus-rental-miami">Miami</a>
+        <a href="/party-bus-rental-nashville">Nashville</a>
+        <a href="/party-bus-rental-chicago">Chicago</a>
+        <a href="/party-bus-rental-dallas">Dallas</a>
+        <a href="/party-bus-rental-los-angeles">Los Angeles</a>
+        <a href="/party-bus-rental-las-vegas">Las Vegas</a>
+        <a href="/party-bus-rental-new-york">New York</a>
+        <a href="/party-bus-rental-atlanta">Atlanta</a>
+        <a href="/party-bus-rental-houston">Houston</a>
+        <a href="/party-bus-rental-orlando">Orlando</a>
+      </div>
+      <a href="index.html#quote" class="mob-cta">GET A QUOTE →</a>
+    </div>
+  </nav>
+
+  <!-- ░░░ FAQ CONTENT ░░░ -->
+  <main class="section-z" style="max-width:800px;margin:0 auto;padding:80px 40px 100px;">
+
+    <!-- Page header -->
+    <div style="margin-bottom:64px;">
+      <p style="font-size:10px;letter-spacing:0.22em;color:#aaa;margin-bottom:16px;">COMMON QUESTIONS</p>
+      <h1 class="serif" style="font-size:clamp(42px,6vw,64px);font-weight:400;letter-spacing:-0.01em;line-height:1.1;">Frequently Asked<br><em>Questions</em></h1>
+    </div>
+
+    <!-- Accordion -->
+    <div id="faq-list">
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          How does pricing work?
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-answer" role="region">
+          <div class="faq-answer-inner">
+            Every rental is custom-quoted based on your specific event details — date, duration, group size, pickup and drop-off locations, and any extras you need. There's no flat rate because no two events are alike. Once you submit a quote request, we'll put together a clear, itemized price within a few hours. No surprise fees, no hidden add-ons.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          How far in advance should I book?
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-answer" role="region">
+          <div class="faq-answer-inner">
+            We recommend booking at least 2–4 weeks in advance for most events. For peak dates — major holidays, New Year's Eve, prom season, and busy summer weekends — booking 4–8 weeks ahead gives you the best availability and vehicle selection. That said, we do accommodate last-minute requests when possible, so it's always worth asking.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          How many people can fit on a party bus?
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-answer" role="region">
+          <div class="faq-answer-inner">
+            Our fleet ranges from smaller vehicles that comfortably seat 14–20 passengers up to full-size coaches that hold 40–50 guests. The right size depends on your headcount and how much space you'd like. When you request a quote, let us know your group size and we'll match you with the appropriate vehicle.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          Is it always a party bus, or do you offer other vehicle types?
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-answer" role="region">
+          <div class="faq-answer-inner">
+            Not necessarily. While party buses are our most popular option, the right vehicle depends entirely on your group size, vibe, and event. We also work with sprinter vans for smaller, more intimate groups, trolleys for wedding or city tours, stretch limos for a classic night-out feel, and full-size coaches for larger crowds. When you submit a quote, we'll match you with whatever makes the most sense — not just the biggest or flashiest option.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          What amenities are typically included?
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-answer" role="region">
+          <div class="faq-answer-inner">
+            Most of our vehicles come equipped with premium sound systems, LED lighting, flat-screen TVs, a bar area with ice and cups, plush seating, and climate control. Amenity packages vary by vehicle and market, so your quote will specify exactly what's included. If you have a specific must-have — like a stripper pole, karaoke setup, or champagne package — just mention it when you request a quote.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          How does the quote process work?
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-answer" role="region">
+          <div class="faq-answer-inner">
+            Fill out the quick form on our homepage with your city, event type, date, group size, and any preferences. We'll review your request and send a custom quote — typically within a few hours on business days. If everything looks good, you'll confirm and secure your booking with a deposit. It's that simple — no phone tag, no haggling.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          Is a deposit required to confirm my booking?
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-answer" role="region">
+          <div class="faq-answer-inner">
+            Yes. Once you accept the quote, a deposit — typically 25–50% of the total — is required to hold your date and vehicle. The remaining balance is usually due 7–14 days before the event. Your deposit amount and payment schedule will be clearly outlined in your quote, so you'll know exactly what to expect.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          What happens if my plans change or I need to cancel?
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-answer" role="region">
+          <div class="faq-answer-inner">
+            Life happens — we get it. Cancellations made 14 or more days before the event are generally eligible for a full deposit refund. Cancellations within 7–13 days may receive a partial refund or credit toward a future booking. Within 7 days, the deposit is typically non-refundable. Date changes are handled case-by-case and subject to availability. Full cancellation terms will be spelled out in your agreement.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          Is a driver included in the rental?
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-answer" role="region">
+          <div class="faq-answer-inner">
+            Yes — always. Every Charter rental includes a professional, licensed driver for the duration of your booking. You should never have to worry about transportation. Your driver will arrive early, follow your itinerary, and keep things running smoothly so your group can focus on having a great time.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          Can I bring my own food and drinks?
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-answer" role="region">
+          <div class="faq-answer-inner">
+            In most cases, yes — you're welcome to bring your own food and beverages. Alcohol is permitted for guests of legal drinking age, though specific policies vary by local regulations and vehicle. Please ask when you request your quote so we can let you know any restrictions. We ask that you keep the vehicle clean and respect the space.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          What cities do you serve?
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-answer" role="region">
+          <div class="faq-answer-inner">
+            We operate in major markets across the country including Miami, Nashville, Chicago, Dallas, Los Angeles, Houston, Las Vegas, New York, Atlanta, and Orlando — with more cities added regularly. If you don't see your city listed, fill out a quote request anyway. We'll do our best to connect you with the right vehicle in your area.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom CTA -->
+    <div style="margin-top:80px;padding-top:48px;border-top:1px solid #efefef;display:flex;flex-direction:column;align-items:flex-start;gap:20px;">
+      <p class="serif" style="font-size:clamp(26px,4vw,36px);font-weight:400;letter-spacing:-0.01em;line-height:1.25;color:#0c0c0c;">Ready to book your bus?</p>
+      <p style="font-size:15px;line-height:1.8;color:#777;font-weight:300;max-width:400px;">Get a custom quote in minutes — no commitment required.</p>
+      <a href="index.html" class="cta-btn filled" style="margin-top:4px;">GET A QUOTE</a>
+    </div>
+
+  </main>
+
+  <!-- ░░░ FOOTER ░░░ -->
+  <footer class="section-z" style="border-top:1px solid #ebebeb;padding:52px 40px;">
+    <div style="max-width:1200px;margin:0 auto;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:32px;margin-bottom:40px;">
+        <div>
+          <div style="width:42px;height:82px;margin-bottom:8px;background-image:url('local_party_bus_logo_transparent.png');background-size:225px 150px;background-position:-48px -36px;background-repeat:no-repeat;"></div>
+          <p style="font-size:12px;color:#777;line-height:1.7;max-width:220px;font-weight:300;">Party bus rentals, custom-quoted and delivered across the country.</p>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:14px;">
+            <span class="adot" style="background:#f59e0b;width:5px;height:5px;"></span>
+            <span class="adot" style="background:#db2777;width:5px;height:5px;"></span>
+            <span class="adot" style="background:#7c3aed;width:5px;height:5px;"></span>
+          </div>
+        </div>
+        <div style="display:flex;gap:48px;flex-wrap:wrap;">
+          <div>
+            <p style="font-size:10px;letter-spacing:0.18em;color:#888;margin-bottom:14px;">COMPANY</p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <a href="#" style="font-size:13px;color:#555;text-decoration:none;font-weight:300;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">About</a>
+              <a href="index.html#how" style="font-size:13px;color:#555;text-decoration:none;font-weight:300;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">How It Works</a>
+              <a href="fleet.html" style="font-size:13px;color:#555;text-decoration:none;font-weight:300;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">Fleet</a>
+              <a href="faq.html" style="font-size:13px;color:#0c0c0c;text-decoration:none;font-weight:400;" onmouseover="this.style.color='#555'" onmouseout="this.style.color='#0c0c0c'">FAQ</a>
+            </div>
+          </div>
+          <div>
+            <p style="font-size:10px;letter-spacing:0.18em;color:#888;margin-bottom:14px;">LEGAL</p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <a href="#" style="font-size:13px;color:#555;text-decoration:none;font-weight:300;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">Privacy</a>
+              <a href="#" style="font-size:13px;color:#555;text-decoration:none;font-weight:300;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">Terms</a>
+              <a href="#" style="font-size:13px;color:#555;text-decoration:none;font-weight:300;" onmouseover="this.style.color='#0c0c0c'" onmouseout="this.style.color='#555'">Contact</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="border-top:1px solid #f0f0f0;padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <p style="font-size:11px;color:#888;letter-spacing:0.06em;">© 2025 Charter Transportation. All rights reserved.</p>
+        <svg width="120" height="16" viewBox="0 0 120 16" fill="none" style="opacity:0.2;">
+          <path d="M0 8 Q30 2 60 8 Q90 14 120 8" stroke="#0c0c0c" stroke-width="0.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Accordion logic
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
+        const answer = item.querySelector('.faq-answer');
+        const isOpen = item.classList.contains('open');
+
+        // Close all
+        document.querySelectorAll('.faq-item.open').forEach(openItem => {
+          openItem.classList.remove('open');
+          openItem.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+          openItem.querySelector('.faq-answer').style.maxHeight = '0';
+        });
+
+        // Open clicked if it was closed
+        if (!isOpen) {
+          item.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+          answer.style.maxHeight = answer.scrollHeight + 'px';
+          gtag('event', 'faq_expand', { question_text: btn.textContent.trim() });
+        }
+      });
+    });
+
+    // Mobile nav toggle
+    function toggleMobMenu() {
+      document.getElementById('mob-menu-btn').classList.toggle('open');
+      document.getElementById('mob-menu').classList.toggle('open');
+    }
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('nav')) {
+        const btn = document.getElementById('mob-menu-btn');
+        const menu = document.getElementById('mob-menu');
+        if (btn) btn.classList.remove('open');
+        if (menu) menu.classList.remove('open');
+      }
+      if (!e.target.closest('.nav-cities')) {
+        document.querySelectorAll('.nav-cities.open').forEach(el => el.classList.remove('open'));
+      }
+    });
+
+    // ── GA4: CTA button clicks ──
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('.cta-btn, .mob-cta, .mob-nav-cta');
+      if (btn) {
+        gtag('event', 'cta_click', {
+          button_text: btn.textContent.trim(),
+          page: window.location.pathname || '/faq'
+        });
+      }
+    });
+
+    // ── GA4: City page link clicks ──
+    document.addEventListener('click', e => {
+      const link = e.target.closest('.city-option');
+      if (link) {
+        const cityName = link.textContent.replace(/[A-Z]{2}\s*$/, '').trim();
+        gtag('event', 'city_page_click', { destination_city: cityName });
+      }
+    });
+
+    // ── GA4: Nav clicks ──
+    document.addEventListener('click', e => {
+      const navEl = e.target.closest('nav a, nav button.cities-trigger');
+      if (navEl) {
+        gtag('event', 'nav_click', {
+          link_text: navEl.textContent.trim(),
+          page: window.location.pathname || '/faq'
+        });
+      }
+    });
+  </script>
+</body>
+</html>

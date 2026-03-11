@@ -1,0 +1,10 @@
+node_modules/
+temporary screenshots/
+temp-crop*.png
+screenshot-dur-open.mjs
+screenshot-mob-menu-temp.mjs
+screenshot-mob-menu2.mjs
+screenshot-mobile-menu.mjs
+screenshot-mobile.mjs
+screenshot-step3.mjs
+screenshot-tp-open.mjs
