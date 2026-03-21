@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHARTER — Party Bus Rentals</title>
+  <title>Local Party Bus Rentals</title>
   <meta name="description" content="Party bus rentals, custom-quoted and delivered." />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
@@ -1157,14 +1157,14 @@
         if (!city) return;
 
         // Title & meta
-        document.title = `Party Bus Rental ${city.city}, ${city.state} | CHARTER`;
+        document.title = `Party Bus Rental ${city.city}, ${city.state} | Local Party Bus`;
         document.querySelector('meta[name="description"]').content = city.metaDescription;
 
         // ── JSON-LD LocalBusiness schema ──
         const schema = {
           "@context": "https://schema.org",
           "@type": "LocalBusiness",
-          "name": `CHARTER — Party Bus Rental in ${city.city}, ${city.state}`,
+          "name": `Local Party Bus — Party Bus Rental in ${city.city}, ${city.state}`,
           "description": city.metaDescription,
           "serviceType": "Party Bus Rental",
           "areaServed": {
