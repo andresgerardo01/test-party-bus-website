@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/party-bus-rental-:city", "destination": "/city.html" }
+  ]
+}
